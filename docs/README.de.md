@@ -102,6 +102,10 @@ Fragen, Fehler oder Ideen? Schreib mir oder eröffne ein Issue auf [GitHub](http
 - BattleTag: **nEON#2173**
 - Discord: **neon7t**
 
+## Dank
+
+Die Berufe-Ansicht wurde von [Keep or Toss: Forever](https://www.curseforge.com/wow/addons/keep-or-toss-forever) von Aquary angeregt, das zeigt, wozu ein Gegenstand gut ist. MailWatch liest die Rezepte direkt aus dem Spiel und funktioniert auch ohne dieses Addon, aber beide ergänzen sich gut.
+
 ## Lizenz
 
 Kostenlos unter der [MIT](../LICENSE)-Lizenz. Du darfst das Addon nutzen, ändern und weitergeben, solange die Angabe von Autor und Quelle erhalten bleibt: **nEON7**, https://github.com/nEON7/WoWF-MailWatch. Die mitgelieferte Schrift Carlito steht unter der SIL Open Font License 1.1.

@@ -57,6 +57,8 @@ VÝROBA (od verze 1.9)
 - Číslo u receptu = kolik kusů vyjde ze surovin všech postav dohromady, "here" = kolik z vlastních.
 - Každý recept se počítá zvlášť, jako by se nic jiného nevyrábělo.
 - Najetí myší ukáže suroviny a kdo je má. U jedné postavy vidíš i recepty, kterým chybí jedna surovina.
+- Nápad je z addonu Keep or Toss: Forever (autor Aquary), MailWatch ho ale ke své funkci nepotřebuje:
+  https://www.curseforge.com/wow/addons/keep-or-toss-forever
 
 BARVY
 - červená: méně než 2 dny

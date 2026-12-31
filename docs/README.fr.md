@@ -102,6 +102,10 @@ Une question, un bug ou une idée ? Écrivez-moi ou ouvrez un ticket sur [GitHub
 - BattleTag: **nEON#2173**
 - Discord: **neon7t**
 
+## Remerciements
+
+La vue des métiers s'inspire de [Keep or Toss: Forever](https://www.curseforge.com/wow/addons/keep-or-toss-forever), d'Aquary, qui montre à quoi sert chaque objet. MailWatch lit les recettes directement dans le jeu et fonctionne donc sans lui, mais les deux se complètent bien.
+
 ## Licence
 
 Gratuit sous licence [MIT](../LICENSE). Vous pouvez utiliser, modifier et partager l'addon, à condition de conserver la mention de l'auteur et de la source : **nEON7**, https://github.com/nEON7/WoWF-MailWatch. La police fournie, Carlito, est sous SIL Open Font License 1.1.

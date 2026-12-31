@@ -102,6 +102,10 @@ Otázka, chyba alebo návrh? Napíš mi, alebo to nahlás na [GitHube](https://g
 - BattleTag: **nEON#2173**
 - Discord: **neon7t**
 
+## Poďakovanie
+
+Pohľad Výroba vznikol podľa nápadu z addonu [Keep or Toss: Forever](https://www.curseforge.com/wow/addons/keep-or-toss-forever) (autor Aquary), ktorý pri predmetoch ukazuje, na čo sa hodia. MailWatch číta recepty priamo z hry, takže funguje aj bez neho, ale dobre sa dopĺňajú.
+
 ## Licencia
 
 Zadarmo pod licenciou [MIT](../LICENSE). Addon môžeš používať, upravovať aj šíriť ďalej, len pri ňom zachovaj uvedenie autora a zdroja: **nEON7**, https://github.com/nEON7/WoWF-MailWatch. Priložené písmo Carlito má licenciu SIL Open Font License 1.1.

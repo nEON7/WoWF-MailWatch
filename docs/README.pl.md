@@ -102,6 +102,10 @@ Pytanie, błąd lub pomysł? Napisz do mnie albo zgłoś to na [GitHubie](https:
 - BattleTag: **nEON#2173**
 - Discord: **neon7t**
 
+## Podziękowania
+
+Widok wytwarzania powstał z inspiracji dodatkiem [Keep or Toss: Forever](https://www.curseforge.com/wow/addons/keep-or-toss-forever) (autor: Aquary), który pokazuje, do czego przydaje się przedmiot. MailWatch czyta przepisy prosto z gry, więc działa także bez niego, ale oba dobrze się uzupełniają.
+
 ## Licencja
 
 Za darmo na licencji [MIT](../LICENSE). Możesz używać addonu, zmieniać go i udostępniać dalej, zachowując informację o autorze i źródle: **nEON7**, https://github.com/nEON7/WoWF-MailWatch. Dołączona czcionka Carlito jest na licencji SIL Open Font License 1.1.

@@ -102,6 +102,10 @@ ren "LICENCE2\SavedVariables_backup" SavedVariables
 - BattleTag: **nEON#2173**
 - Discord: **neon7t**
 
+## Agradecimientos
+
+La vista de oficios se inspira en [Keep or Toss: Forever](https://www.curseforge.com/wow/addons/keep-or-toss-forever), de Aquary, que muestra para qué sirve cada objeto. MailWatch lee las recetas directamente del juego, así que funciona sin él, pero se complementan bien.
+
 ## Licencia
 
 Gratis bajo la licencia [MIT](../LICENSE). Puedes usar, modificar y compartir el addon, siempre que mantengas la mención del autor y la fuente: **nEON7**, https://github.com/nEON7/WoWF-MailWatch. La fuente incluida, Carlito, usa la SIL Open Font License 1.1.

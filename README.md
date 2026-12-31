@@ -102,6 +102,10 @@ Questions, bugs or ideas? Write to me, or open an issue on [GitHub](https://gith
 - BattleTag: **nEON#2173**
 - Discord: **neon7t**
 
+## Thanks
+
+The Crafting view was inspired by [Keep or Toss: Forever](https://www.curseforge.com/wow/addons/keep-or-toss-forever) by Aquary, which shows what each item is good for. MailWatch reads recipes directly from the game, so it works without it, but the two go well together.
+
 ## License
 
 Free under the [MIT](LICENSE) license. You may use, modify and share the addon, as long as you keep the credit to the author and source: **nEON7**, https://github.com/nEON7/WoWF-MailWatch. The bundled font Carlito is under the SIL Open Font License 1.1.
