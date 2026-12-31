@@ -21,7 +21,7 @@ Das Addon liest und berät nur. Es verschickt oder entnimmt nie etwas von selbst
 | Befehl | Was er macht |
 |---|---|
 | `/mw` | öffnet oder schließt das Postfenster |
-| `/mw stacks` | zeigt, welche Stapel sich zusammenlegen lassen |
+| `/mw stacks` | zeigt, welche Stapel sich zusammenlegen lassen, mit einem Plan für alle Charaktere: wer wem was schickt und in welcher Reihenfolge man sich einloggt. Das Menü unter dem Titel oder ein Klick auf eine Zeile zeigt einen einzelnen Charakter |
 | `/mw chat` | listet die Post im Chat auf |
 | `/mw lang cz` | Sprache des Fensters: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` oder `tw` |
 | `/mw days 10` | warnt 10 Tage im Voraus |

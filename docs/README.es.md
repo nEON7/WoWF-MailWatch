@@ -21,7 +21,7 @@ El addon solo lee y aconseja. Nunca envía ni recoge nada por su cuenta.
 | Comando | Qué hace |
 |---|---|
 | `/mw` | abre o cierra la ventana del correo |
-| `/mw stacks` | muestra qué montones conviene juntar |
+| `/mw stacks` | muestra qué pilas conviene juntar, con un solo plan para todos los personajes: quién envía qué a quién y en qué orden conectarse. El menú bajo el título o un clic en una fila muestra un solo personaje |
 | `/mw chat` | muestra el correo en el chat |
 | `/mw lang cz` | idioma de la ventana: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` o `tw` |
 | `/mw days 10` | avisa con 10 días de antelación |

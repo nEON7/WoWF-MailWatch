@@ -21,7 +21,7 @@ Addon jen čte a radí. Nic sám neposílá ani nevybírá.
 | Příkaz | Co dělá |
 |---|---|
 | `/mw` | otevře nebo zavře okno s poštou |
-| `/mw stacks` | co se vyplatí spojit do stacků |
+| `/mw stacks` | co se vyplatí spojit do stacků, s jedním plánem pro všechny postavy: kdo komu co pošle a v jakém pořadí se přihlašovat. Nabídka pod nadpisem nebo kliknutí na řádek ukáže jednu postavu |
 | `/mw chat` | vypíše poštu do chatu |
 | `/mw lang cz` | jazyk okna: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` nebo `tw` |
 | `/mw days 10` | varuje 10 dní dopředu |

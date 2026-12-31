@@ -20,6 +20,8 @@ POUŽITÍ
 - /mw               otevře/zavře okno se vší sledovanou poštou (podle vypršení)
 - /mw chat          totéž vypíše do chatu
 - /mw stacks        co se vyplatí spojit do stacků (nebo tlačítko "Stacks" v okně)
+                    Plán je jeden pro všechny postavy: nahoře je pořadí přihlášení, pod ním věci.
+                    Kliknutí na řádek nebo nabídka pod nadpisem ukáže kroky jedné postavy.
 - Výška okna se řídí obsahem. Tažením za pravý dolní roh nastavíš vlastní velikost,
   pravé tlačítko na rohu vrátí automatickou.
 - Okno jde přetáhnout myší a zavřít Escapem; najetí na řádek ukáže celý obsah.

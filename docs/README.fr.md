@@ -21,7 +21,7 @@ L'addon se contente de lire et de conseiller. Il n'envoie et ne récupère jamai
 | Commande | Effet |
 |---|---|
 | `/mw` | ouvre ou ferme la fenêtre du courrier |
-| `/mw stacks` | montre quelles piles regrouper |
+| `/mw stacks` | montre quelles piles regrouper, avec un seul plan pour tous les personnages : qui envoie quoi à qui et dans quel ordre se connecter. Le menu sous le titre ou un clic sur une ligne affiche un seul personnage |
 | `/mw chat` | affiche le courrier dans le chat |
 | `/mw lang cz` | langue de la fenêtre : `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` ou `tw` |
 | `/mw days 10` | avertit 10 jours à l'avance |

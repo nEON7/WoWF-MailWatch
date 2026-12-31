@@ -253,18 +253,19 @@ local function line(e, now)
 end
 
 -- Text lines to show: { text, entry }. warnOnly = only mail expiring within warnDays.
-local function buildLines(warnOnly)
+local function buildLines(warnOnly, who)
   local now, limit = time(), db().warnDays * DAY
   local out = {}
   for _, e in ipairs(collect()) do
-    if not warnOnly or (e.state ~= "gone" and e.exp - now < limit) then
+    if (not who or e.key == who) and (not warnOnly or (e.state ~= "gone" and e.exp - now < limit)) then
       out[#out + 1] = { text = line(e, now), entry = e }
     end
   end
   if not warnOnly then
-    if #out == 0 then out[1] = { text = L("No tracked mail. Open the mailbox on each character once.") } end
-    for _, c in pairs(db().chars) do
-      if c.total and c.shown and c.total > c.shown then
+    if #out == 0 and who then out[1] = { text = L("Nothing here."), entry = { char = false } }
+    elseif #out == 0 then out[1] = { text = L("No tracked mail. Open the mailbox on each character once.") } end
+    for key, c in pairs(db().chars) do
+      if (not who or key == who) and c.total and c.shown and c.total > c.shown then
         out[#out + 1] = { text = "|cffff4040"
           .. L("%s's inbox has %d mails, only %d are visible - empty it!", c.name, c.total, c.shown) .. "|r" }
       end
@@ -277,9 +278,194 @@ end
 
 local PLACES = { "bags", "bank", "mail" }
 
--- Items whose partial stacks would fit into fewer slots if put together.
--- Full stacks stay where they are; the target is the character with a partial
--- stack who already owns the most of the item.
+-- ---- One plan for all characters ----
+-- Every character first merges its own partial stacks, so of each item at most one
+-- stack per character (the rest that does not fill a stack) has to travel. The slots
+-- saved do not depend on who collects the item, so the collectors are chosen to need
+-- the fewest logins, then the fewest letters, then the fewest attachments.
+
+-- Who sends item g when owner t collects it: { { from = owner, n = count }, ... }
+local function movesTo(g, t)
+  if g.moves_[t.key] then return g.moves_[t.key] end
+  local movers, sum = {}, t.rest
+  for _, o in ipairs(g.owners) do
+    if o ~= t and o.rest > 0 then movers[#movers + 1] = { from = o, n = o.rest }; sum = sum + o.rest end
+  end
+  table.sort(movers, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.from.key < b.from.key end)
+  for i = 1, #movers do                    -- leave out what would not save a slot anyway
+    local n = movers[i].n
+    if math.ceil((sum - n) / g.max) < math.ceil(sum / g.max) then movers[i].skip = true; sum = sum - n end
+  end
+  local out = {}
+  for _, m in ipairs(movers) do if not m.skip then out[#out + 1] = m end end
+  g.moves_[t.key] = out
+  return out
+end
+
+-- Login order: whoever has nothing more to receive goes first. In a circle
+-- (A sends to B and B to A) somebody has to come back later to collect.
+-- edges[from][to] = attachments, visits = set of characters to log in to
+local function route(edges, visits)
+  local wait, sends, todo, left = {}, {}, {}, 0
+  for key in pairs(visits) do
+    wait[key], sends[key], todo[key], left = 0, edges[key] ~= nil, true, left + 1
+  end
+  for _, tos in pairs(edges) do for to in pairs(tos) do wait[to] = wait[to] + 1 end end
+  local order, seen = {}, {}
+  while left > 0 do
+    local best
+    for key in pairs(todo) do
+      if not best or wait[key] < wait[best]
+        or wait[key] == wait[best] and ((key == myKey) ~= (best == myKey) and key == myKey
+          or (key == myKey) == (best == myKey) and ((sends[key] and not sends[best])
+          or sends[key] == sends[best] and key < best)) then best = key end
+    end
+    -- nobody is free: only a character that still has something to send breaks the circle
+    if wait[best] > 0 and not sends[best] then
+      for key in pairs(todo) do
+        if sends[key] and (not sends[best] or wait[key] < wait[best]
+          or wait[key] == wait[best] and key < best) then best = key end
+      end
+    end
+    order[#order + 1] = { key = best, again = seen[best] }
+    seen[best] = true
+    if wait[best] == 0 then todo[best] = nil; left = left - 1 end
+    if sends[best] then
+      sends[best] = false
+      for to in pairs(edges[best]) do wait[to] = wait[to] - 1 end
+    end
+  end
+  return order
+end
+
+-- What a set of collectors costs. Changing one item only touches its own letters;
+-- the login count depends just on who writes to whom, so it is remembered.
+local function newScore(groups, targets, logins)
+  local score = { edges = {}, visits = {}, links = {}, attached = 0 }
+  local edges, visits = score.edges, score.visits
+  logins = logins or {}
+  local always = {}
+  for _, g in ipairs(groups) do
+    for _, o in ipairs(g.owners) do if o.merges then always[o.key] = true; visits[o.key] = true end end
+  end
+  function score.move(g, t, by)             -- by = 1 adds the letters of an item, -1 removes them
+    if not g.travels then return end
+    for _, m in ipairs(movesTo(g, t)) do
+      local from = m.from.key
+      edges[from] = edges[from] or {}
+      local n = (edges[from][t.key] or 0) + by
+      edges[from][t.key] = n > 0 and n or nil
+      if not next(edges[from]) then edges[from] = nil end
+      score.attached = score.attached + by
+    end
+  end
+  function score.order()
+    for key in pairs(visits) do if not always[key] then visits[key] = nil end end
+    for from, tos in pairs(edges) do
+      visits[from] = true
+      for to in pairs(tos) do visits[to] = true end
+    end
+    return route(edges, visits)
+  end
+  function score.cost()
+    local letters, parts = 0, {}
+    for from, tos in pairs(edges) do
+      for to, n in pairs(tos) do
+        letters = letters + math.ceil(n / MAX_SEND)
+        parts[#parts + 1] = from .. ">" .. to
+      end
+    end
+    table.sort(parts)
+    local id = table.concat(parts, "|")
+    logins[id] = logins[id] or #score.order()
+    return logins[id] * 1000000 + letters * 1000 + score.attached
+  end
+  for i, g in ipairs(groups) do score.move(g, targets[i], 1) end
+  return score
+end
+
+-- Try several starting points (the plan from last time, the biggest owners, everything
+-- to one character) and improve each one item at a time. The earlier start wins a tie,
+-- so the plan does not change its mind while it is being carried out.
+local function makePlan(groups)
+  local last = db().targets or {}
+  local hubs, starts = {}, {}
+  local function start(choose)
+    local t = {}
+    for i, g in ipairs(groups) do
+      t[i] = g.owners[1]
+      for _, o in ipairs(g.owners) do if choose(g, o) then t[i] = o; break end end
+    end
+    starts[#starts + 1] = t
+  end
+  start(function(g, o) return last[g.id] == o.key end)
+  start(function() return true end)
+  for _, g in ipairs(groups) do
+    if g.travels then for _, o in ipairs(g.owners) do hubs[o.key] = true end end
+  end
+  local keys = {}
+  for key in pairs(hubs) do keys[#keys + 1] = key end
+  table.sort(keys)
+  for _, key in ipairs(keys) do start(function(_, o) return o.key == key end) end
+
+  local best, bestCost
+  local logins, tries = {}, 0
+  for _, t in ipairs(starts) do
+    if tries > 2500 then break end         -- many characters: good enough, do not freeze the game
+    local score = newScore(groups, t, logins)
+    local cost, better = score.cost(), true
+    while better do
+      better = false
+      for i, g in ipairs(groups) do
+        if g.travels then
+          for _, o in ipairs(g.owners) do
+            local old = t[i]
+            if o ~= old then
+              score.move(g, old, -1)
+              score.move(g, o, 1)
+              local c = score.cost()
+              tries = tries + 1
+              if c < cost then
+                t[i], cost, better = o, c, true
+              else
+                score.move(g, o, -1)
+                score.move(g, old, 1)
+              end
+            end
+          end
+        end
+      end
+    end
+    if not bestCost or cost < bestCost then best, bestCost = t, cost end
+  end
+
+  local score = newScore(groups, best)
+  local plan = { cost = bestCost, order = score.order(), edges = score.edges, chars = {} }
+  local targets = {}
+  local function char(key)
+    plan.chars[key] = plan.chars[key] or { to = {}, from = {}, merge = {}, sending = 0 }
+    return plan.chars[key]
+  end
+  for i, g in ipairs(groups) do
+    g.target, g.moves = best[i], g.travels and movesTo(g, best[i]) or {}
+    for _, m in ipairs(g.moves) do
+      local c = char(m.from.key)
+      c.to[g.target.key] = c.to[g.target.key] or {}
+      table.insert(c.to[g.target.key], { g = g, n = m.n, owner = m.from })
+      c.sending = c.sending + 1
+      char(g.target.key).from[m.from.key] = m.from.name
+    end
+    for _, o in ipairs(g.owners) do
+      if o.merges or (o == g.target and #g.moves > 0) then table.insert(char(o.key).merge, { g = g, owner = o }) end
+    end
+    if #g.moves > 0 then targets[g.id] = g.target.key end
+  end
+  db().targets = targets
+  return plan
+end
+
+-- Items whose partial stacks would fit into fewer slots if put together, and the plan.
+-- Full stacks stay where they are.
 local function findMerges()
   local d = db()
   local mine = d.chars[myKey]
@@ -324,7 +510,11 @@ local function findMerges()
   end
 
   local out = {}
-  for id, owners in pairs(all) do
+  local ids = {}
+  for id in pairs(all) do ids[#ids + 1] = id end
+  table.sort(ids)
+  for _, id in ipairs(ids) do
+    local owners = all[id]
     local max = d.items[id].max
     local g = { id = id, link = d.items[id].link, max = max, total = 0, partial = 0, stacks = 0, owners = {} }
     for _, o in pairs(owners) do
@@ -338,14 +528,24 @@ local function findMerges()
         if a.total ~= b.total then return a.total > b.total end
         return a.name < b.name
       end)
-      g.target = g.owners[1]
-      local me = owners[myKey]
-      if me and me ~= g.target then      -- partial stacks I can send right now
-        g.send = 0
-        for _, n in ipairs(me.bags) do if n < max then g.send = g.send + n end end
-        if g.send == 0 then g.send = nil end
+      local rests, sum = 0, 0
+      for _, o in ipairs(g.owners) do
+        o.rest = o.partial % max
+        o.merges = o.stacks > math.ceil(o.partial / max)      -- saves a slot without any mail
+        if o.rest > 0 then rests, sum = rests + 1, sum + o.rest end
       end
+      g.moves_, g.travels = {}, rests > math.ceil(sum / max)
       out[#out + 1] = g
+    end
+  end
+  local plan = makePlan(out)
+  for _, g in ipairs(out) do
+    for _, m in ipairs(g.moves) do
+      if m.from.key == myKey then            -- what I can send right now
+        local n = 0
+        for _, count in ipairs(m.from.bags) do if count < g.max then n = n + count end end
+        g.send = n > 0 and math.min(n, m.n) or nil
+      end
     end
   end
   table.sort(out, function(a, b)
@@ -354,27 +554,87 @@ local function findMerges()
     if a.total ~= b.total then return a.total > b.total end
     return a.id < b.id
   end)
-  return out
+  return out, plan
 end
 
+local GREY, BLUE = "|cffaaaaaa", "|cff66bbff"
+
 local function mergeText(g)
-  local movers = 0
-  for _, o in ipairs(g.owners) do if o ~= g.target and o.stacks > 0 then movers = movers + 1 end end
-  local t = L("%s %d in %d partial stacks, saves %d", g.link, g.partial, g.stacks, g.saves) .. " |cffaaaaaa->|r "
-    .. (movers > 0 and ("|cff66bbff" .. g.target.name .. "|r") or ("|cffaaaaaa" .. L("merge on") .. "|r " .. g.target.name))
+  local t = L("%s %d in %d partial stacks, saves %d", g.link, g.partial, g.stacks, g.saves) .. " " .. GREY .. "->|r "
+  if #g.moves > 0 then
+    t = t .. BLUE .. g.target.name .. "|r"
+  else
+    local names = {}
+    for _, o in ipairs(g.owners) do if o.merges then names[#names + 1] = o.name end end
+    t = t .. GREY .. L("merge on") .. "|r " .. table.concat(names, ", ")
+  end
   if g.send then t = t .. " |cff40ff40" .. L("(send %d from your bags)", g.send) .. "|r" end
   return t
 end
 
-local function buildStackLines()
+-- "bags 5+3, mail 2": where the partial stacks of an owner are
+local function placesText(o, max)
+  local parts = {}
+  for _, place in ipairs(PLACES) do
+    local counts = {}
+    for _, n in ipairs(o[place]) do if n < max then counts[#counts + 1] = n end end
+    if #counts > 0 then parts[#parts + 1] = L(place) .. " " .. table.concat(counts, "+") end
+  end
+  return GREY .. "(" .. table.concat(parts, ", ") .. ")|r"
+end
+
+local function sortedNames(set)
   local out = {}
-  for _, g in ipairs(findMerges()) do out[#out + 1] = { text = mergeText(g), entry = { merge = g } } end
-  if #out == 0 then out[1] = { text = L("Nothing to merge.") } end
+  for _, name in pairs(set) do out[#out + 1] = name end
+  table.sort(out)
+  return table.concat(out, ", ")
+end
+
+local function buildStackLines(who)
+  local groups, plan = findMerges()
+  local out, chars = {}, db().chars
+  if who then
+    local p = plan.chars[who]
+    if not p then return { { text = L("Nothing here."), entry = { char = false } } } end
+    for _, step in ipairs(plan.order) do      -- recipients in login order
+      local list = p.to[step.key]
+      if list and not step.again then
+        out[#out + 1] = { entry = { char = step.key }, text = "|cffffd100" .. L("Send to:") .. "|r " .. BLUE .. chars[step.key].name
+          .. "|r " .. GREY .. "(" .. L("letters: %d", math.ceil(#list / MAX_SEND)) .. ")|r" }
+        for _, m in ipairs(list) do
+          out[#out + 1] = { entry = { merge = m.g }, text = "   " .. withCount(m.g.link, m.n) .. " " .. placesText(m.owner, m.g.max) }
+        end
+      end
+    end
+    if #p.merge > 0 then
+      local from = next(p.from) and " " .. GREY .. "(" .. L("after mail from:") .. " " .. sortedNames(p.from) .. ")|r" or ""
+      out[#out + 1] = { entry = { char = false }, text = "|cffffd100" .. L("Merge here:") .. "|r" .. from }
+      for _, m in ipairs(p.merge) do
+        out[#out + 1] = { entry = { merge = m.g }, text = "   " .. m.g.link .. " " .. placesText(m.owner, m.g.max) }
+      end
+    end
+    return out
+  end
+
+  if #plan.order > 1 then
+    out[1] = { text = "|cffffd100" .. L("Login order:") .. "|r" }
+    for i, step in ipairs(plan.order) do
+      local p, parts = plan.chars[step.key], {}
+      if step.again then parts[1] = L("collect mail")
+      else
+        if p.sending > 0 then parts[#parts + 1] = L("send: %d", p.sending) end
+        if #p.merge > 0 then parts[#parts + 1] = L("merge: %d", #p.merge) end
+      end
+      out[#out + 1] = { entry = { char = step.key }, text = format("%d. %s%s|r - %s", i, BLUE, chars[step.key].name, table.concat(parts, ", ")) }
+    end
+  end
+  for _, g in ipairs(groups) do out[#out + 1] = { text = mergeText(g), entry = { merge = g } } end
+  if #groups == 0 then out[1] = { text = L("Nothing to merge.") } end
   local missing = {}
-  for _, c in pairs(db().chars) do if not c.bags then missing[#missing + 1] = c.name end end
+  for _, c in pairs(chars) do if not c.bags then missing[#missing + 1] = c.name end end
   if #missing > 0 then
     table.sort(missing)
-    out[#out + 1] = { text = "|cffaaaaaa" .. L("Bags not seen yet (log in once): ") .. table.concat(missing, ", ") .. "|r" }
+    out[#out + 1] = { text = GREY .. L("Bags not seen yet (log in once): ") .. table.concat(missing, ", ") .. "|r" }
   end
   return out
 end
@@ -384,12 +644,13 @@ local function printChat()
 end
 
 local WIDTH, PAD = 480, 12
-local MIN_HEIGHT = 130
-local TOP, BOTTOM = 36, PAD + 28          -- space above and below the list
+local MIN_HEIGHT = 156
+local TOP, BOTTOM = 62, PAD + 28          -- space above and below the list
 local SIDES = PAD + 32                    -- left margin + scroll bar
 local win
 local showWindow
 local view = "all"                        -- "all" mail, "warn" = expiring mail, "stacks"
+local state = { who = false }             -- character shown in the window, false = all of them
 
 -- Czech, Slovak and Polish letters are missing in the game's fonts on some clients,
 -- so those languages use the font that comes with the addon.
@@ -453,16 +714,26 @@ local function dayChoices()
   return out
 end
 
--- label + dropdown for one saved setting; choices() returns { { value, text }, ... }
-local function addDropdown(width, key, choices)
+local function charChoices()
+  local list = {}
+  for key, c in pairs(db().chars) do
+    list[#list + 1] = { key, c.realm ~= realm and (c.name .. " - " .. (c.realm or "?")) or c.name }
+  end
+  table.sort(list, function(a, b) if a[2] ~= b[2] then return a[2] < b[2] end return a[1] < b[1] end)
+  table.insert(list, 1, { false, L("All characters") })
+  return list
+end
+
+-- label + dropdown for one setting, saved unless store is given; choices() returns { { value, text }, ... }
+local function addDropdown(width, key, choices, store)
   local text = win:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   local d = CreateFrame("DropdownButton", nil, win, "WowStyle1DropdownTemplate")
   d:SetWidth(width)
   d:SetPoint("LEFT", text, "RIGHT", 6, 0)
   d:SetupMenu(function(_, root)
     for _, c in ipairs(choices()) do
-      root:CreateRadio(c[2], function() return db()[key] == c[1] end, function()
-        db()[key] = c[1]
+      root:CreateRadio(c[2], function() return (store or db())[key] == c[1] end, function()
+        (store or db())[key] = c[1]
         showWindow(view, true)
       end)
     end
@@ -470,11 +741,41 @@ local function addDropdown(width, key, choices)
   return text, d
 end
 
+-- the character a click on a row leads to; a click on the one already shown goes back to all
+local function rowChar(e)
+  local key
+  if not e then return end
+  if e.char ~= nil then key = e.char elseif e.merge then key = e.merge.target.key else key = e.key end
+  if state.who and (key == state.who or not key) then return false end
+  return db().chars[key] and key or nil
+end
+
+local function rowClick(row, button)
+  local key = rowChar(row.entry)
+  if button ~= "LeftButton" or key == nil or key == state.who then return end
+  state.who = key
+  hideTip()
+  win.charDrop:GenerateMenu()
+  showWindow(view, true)
+end
+
+local function clickHint(e)
+  local key = rowChar(e)
+  if key == nil or key == state.who then return end
+  tip:AddLine(L("Click:") .. " " .. (key and db().chars[key].name or L("All characters")), 0.4, 0.73, 1)
+end
+
 -- full content of a mail (the row itself shows only the first 3 items)
 local function rowTooltip(row)
   local e = row.entry
   if not e then return end
+  if e.char ~= nil and (rowChar(e) == nil or rowChar(e) == state.who) then return end
   openTip(row, "ANCHOR_RIGHT")
+  if e.char ~= nil then
+    clickHint(e)
+    showTip()
+    return
+  end
   if e.merge then
     local g = e.merge
     tip:AddLine(g.link)
@@ -484,9 +785,10 @@ local function rowTooltip(row)
       for _, place in ipairs(PLACES) do
         if #o[place] > 0 then parts[#parts + 1] = L(place) .. " " .. table.concat(o[place], "+") end
       end
-      tip:AddDoubleLine(o.name .. (o == g.target and " " .. L("(collect here)") or ""), table.concat(parts, ", "),
+      tip:AddDoubleLine(o.name .. (o == g.target and #g.moves > 0 and " " .. L("(collect here)") or ""), table.concat(parts, ", "),
         o == g.target and 0.4 or 1, o == g.target and 0.73 or 1, 1, 1, 1, 1)
     end
+    clickHint(e)
     showTip()
     return
   end
@@ -495,6 +797,7 @@ local function rowTooltip(row)
   for _, item in ipairs(e.m.items) do tip:AddLine(item) end
   if (e.m.money or 0) > 0 then tip:AddLine(coinText(e.m.money), 1, 1, 1) end
   if (e.m.cod or 0) > 0 then tip:AddLine(L("COD") .. " " .. coinText(e.m.cod), 1, 1, 1) end
+  clickHint(e)
   showTip()
 end
 
@@ -602,6 +905,7 @@ local function createWindow()
     savePosition()
   end)
   table.insert(UISpecialFrames, "MailWatchFrame")   -- close with Escape
+  win:SetScript("OnHide", function() state.who = false end)   -- opens with all characters again
 
   win.title = win:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   win.title:SetPoint("TOPLEFT", PAD, -PAD)
@@ -631,6 +935,10 @@ local function createWindow()
   langDrop:ClearAllPoints()
   langDrop:SetPoint("RIGHT", win.toggle, "LEFT", -6, 0)
   win.langDrop = langDrop
+  local _, charDrop = addDropdown(220, "who", charChoices, state)
+  charDrop:ClearAllPoints()
+  charDrop:SetPoint("TOPLEFT", PAD, -32)
+  win.charDrop = charDrop
   addResizeGrip()
 end
 
@@ -645,6 +953,7 @@ local function getRow(i)
     row.text:SetJustifyH("LEFT")
     row:SetScript("OnEnter", rowTooltip)
     row:SetScript("OnLeave", hideTip)
+    row:SetScript("OnMouseUp", rowClick)
     win.rows[i] = row
   end
   return row
@@ -660,6 +969,7 @@ local function applyLanguage()
   win.daysLabel:SetText(L("Warn before"))
   win.loginDrop:GenerateMenu()
   win.daysDrop:GenerateMenu()
+  win.charDrop:GenerateMenu()
   for _, row in ipairs(win.rows) do setFont(row.text, "GameFontHighlight") end
 end
 
@@ -667,7 +977,9 @@ end
 function showWindow(newView, keepOpen)
   view = newView
   local warnOnly = view == "warn"
-  local lines = view == "stacks" and buildStackLines() or buildLines(warnOnly)
+  if not db().chars[state.who] then state.who = false end
+  local who = state.who or nil
+  local lines = view == "stacks" and buildStackLines(who) or buildLines(warnOnly, who)
   if warnOnly and #lines == 0 and keepOpen then
     lines[1] = { text = L("Nothing is expiring soon.") }
   end
@@ -680,6 +992,7 @@ function showWindow(newView, keepOpen)
   if not keepOpen then     -- /mw days or /mw lang may have changed them
     win.daysDrop:GenerateMenu()
     win.langDrop:GenerateMenu()
+    win.charDrop:GenerateMenu()
   end
   win.title:SetText(view == "stacks" and L("MailWatch - stacks worth merging")
     or warnOnly and L("MailWatch - mail expiring within %d days", db().warnDays)
