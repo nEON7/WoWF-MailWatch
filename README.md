@@ -1,33 +1,35 @@
-# WoWF-MailWatch: MailWatch pro WoW Forever
+# WoWF-MailWatch: MailWatch for WoW Forever
 
-Malý addon pro **WoW Forever** (rozhraní 16001). Pamatuje si poštu všech tvých postav a po přihlášení varuje, než něco vyprší. Umí také poradit, které načaté stacky se vyplatí spojit a u koho.
+[Čeština](docs/README.cs.md) · [Slovenčina](docs/README.sk.md) · **English** · [Español](docs/README.es.md) · [Français](docs/README.fr.md) · [Polski](docs/README.pl.md) · [Italiano](docs/README.it.md) · [Deutsch](docs/README.de.md)
 
-Addon jen čte a radí. Nic sám neposílá ani nevybírá.
+A small addon for **WoW Forever** (interface 16001). It remembers the mail of all your characters and warns you after login before anything expires. It can also suggest which partial stacks are worth merging, and on which character.
 
-## Instalace
+The addon only reads and advises. It never sends or collects anything by itself.
 
-1. Zkopíruj složku `MailWatch` do `World of Warcraft\_forever_\Interface\AddOns\`.
-2. Ve hře dej `/reload` nebo hru spusť znovu.
-3. Na každé postavě jednou otevři poštovní schránku, a pokud chceš radit se stacky, i banku.
+## Installation
 
-## Příkazy
+1. Copy the `MailWatch` folder to `World of Warcraft\_forever_\Interface\AddOns\`.
+2. Type `/reload` in game or restart the game.
+3. Open the mailbox once on every character, and the bank too if you want stack suggestions.
 
-| Příkaz | Co dělá |
+## Commands
+
+| Command | What it does |
 |---|---|
-| `/mw` | otevře nebo zavře okno s poštou |
-| `/mw stacks` | co se vyplatí spojit do stacků |
-| `/mw chat` | vypíše poštu do chatu |
-| `/mw days 10` | varuje 10 dní dopředu |
-| `/mw forget Jmeno` | zapomene postavu |
-| `/mw help` | nápověda |
+| `/mw` | opens or closes the mail window |
+| `/mw stacks` | shows which stacks are worth merging |
+| `/mw chat` | lists the mail in chat |
+| `/mw days 10` | warns 10 days ahead |
+| `/mw forget Name` | forgets a character |
+| `/mw help` | help |
 
-Podrobnosti jsou v [MailWatch/NAVOD.txt](MailWatch/NAVOD.txt).
+A more detailed guide is in [MailWatch/NAVOD.txt](MailWatch/NAVOD.txt) (in Czech only).
 
-## Propojení více licencí a účtů
+## Linking several licences and accounts
 
-### Proč
+### Why
 
-WoW ukládá data addonů pro každou licenci zvlášť:
+WoW stores addon data separately for each licence (WoW account):
 
 ```
 World of Warcraft\_forever_\WTF\Account\
@@ -36,57 +38,57 @@ World of Warcraft\_forever_\WTF\Account\
 └── LICENCE3\SavedVariables\MailWatch.lua
 ```
 
-MailWatch proto sám vidí jen postavy licence, na které právě hraješ. Řešením je, aby všechny licence používaly jednu společnou složku `SavedVariables`. Ostatní na ni povedou odkazem Windows, takzvaným junctionem:
+So on its own, MailWatch only sees the characters of the licence you are playing on. The solution is to have all licences use one shared `SavedVariables` folder. The others point to it through a Windows folder link called a junction:
 
 ```
-LICENCE1\SavedVariables          skutečná složka (hlavní licence)
+LICENCE1\SavedVariables          real folder (main licence)
 LICENCE2\SavedVariables  ──────► LICENCE1\SavedVariables
 LICENCE3\SavedVariables  ──────► LICENCE1\SavedVariables
 ```
 
-Funguje to pro více licencí na jednom Battle.netu (`12345678#1`, `12345678#2`) i pro **různé Battle.net účty**. Podmínkou je, že se hrají ze stejné instalace hry, takže mají složky ve stejném `WTF\Account`. Složka licence vznikne až po prvním přihlášení do hry.
+This works for several licences on one Battle.net account (`12345678#1`, `12345678#2`) and for **different Battle.net accounts** too. They must be played from the same game installation, so that their folders are in the same `WTF\Account`. A licence folder is only created after its first login to the game.
 
-Propojit jen soubor `MailWatch.lua` nestačí. WoW ho při ukládání nahradí novým a odkaz zmizí.
+Linking just the `MailWatch.lua` file is not enough. WoW replaces it with a new file when saving, and the link is lost.
 
-### Co vědět předem
+### Before you start
 
-- **Sdílí se nastavení všech addonů**, ne jen MailWatch. Týká se to nastavení „na účet“. Nastavení jednotlivých postav zůstává oddělené.
-- **Data MailWatch z ostatních licencí se nesloučí.** Platí data hlavní licence, na ostatních postavách pak znovu otevři schránku a banku.
-- **Víc klientů najednou se přepisuje.** Každý klient načte data při přihlášení a uloží je při odhlášení nebo `/reload`. Vyhraje ten, kdo uloží poslední, a co mezitím zapsal jiný, se ztratí. Spolehlivě to funguje, když licence střídáš: odhlásit jednu, pak přihlásit druhou.
-- Rady ke stackům berou jen postavy stejného realmu a stejné frakce.
+- **The settings of all addons are shared**, not just MailWatch. This applies to account-wide settings. Per-character settings stay separate.
+- **MailWatch data from the other licences is not merged.** The main licence's data is kept, so open the mailbox and bank again on the other characters.
+- **Several clients running at once overwrite each other.** Each client loads the data at login and saves it at logout or `/reload`. The last one to save wins, and anything another client saved in the meantime is lost. It is reliable when you take turns: log out of one licence, then log in to the next.
+- Stack suggestions only combine characters of the same realm and faction.
 
-### Skriptem
+### With the script
 
-1. Zavři všechny klienty WoW a pro jistotu si zkopíruj celou složku `WTF`.
-2. Spusť `PROPOJIT_LICENCE.bat`. Když hru nenajde, zeptá se na cestu. Jde mu ji dát i jako parametr:
+1. Close all WoW clients and, to be safe, make a copy of the whole `WTF` folder.
+2. Run `PROPOJIT_LICENCE.bat`. If it cannot find the game, it asks for the path. You can also pass the path as a parameter:
    ```
-   PROPOJIT_LICENCE.bat "D:\Hry\World of Warcraft"
+   PROPOJIT_LICENCE.bat "D:\Games\World of Warcraft"
    ```
-3. Vyber verzi hry a hlavní licenci a potvrď `A`.
+3. The script's prompts are in Czech. Enter in this order: the number of the game version, the number of the main licence, and `A` to confirm (`N` cancels).
 
-Skript nainstaluje addon a na hlavní licenci napojí **všechny ostatní** ve složce. Jejich původní data nemaže, jen je přejmenuje na `SavedVariables_zaloha`. Nastavení addonů, která hlavní licenci chybí, do ní zkopíruje. Už propojené licence přeskočí, takže ho po přidání další licence stačí spustit znovu a zvolit stejnou hlavní.
+The script installs the addon and links **all other** licences in the folder to the main one. It does not delete their original data, it only renames it to `SavedVariables_zaloha` ("zaloha" means backup). Settings of addons missing from the main licence are copied into it. Licences already linked are skipped, so after adding another licence just run it again and choose the same main one.
 
-### Ručně
+### Manually
 
-Když chceš propojit jen některé licence. WoW musí být zavřený, příkazy patří do Příkazového řádku (`cmd`):
+Use this if you only want to link some of the licences. WoW must be closed, and the commands go into the Command Prompt (`cmd`):
 
 ```bat
-cd /d "C:\Cesta\World of Warcraft\_forever_\WTF\Account"
+cd /d "C:\Path\World of Warcraft\_forever_\WTF\Account"
 ren "LICENCE2\SavedVariables" SavedVariables_zaloha
 mklink /J "LICENCE2\SavedVariables" "%CD%\LICENCE1\SavedVariables"
 ```
 
-Kontrola: `dir /AL "LICENCE2"` má u `SavedVariables` ukázat `<JUNCTION>`.
+To check: `dir /AL "LICENCE2"` should show `<JUNCTION>` next to `SavedVariables`.
 
-### Zrušení
+### Undoing it
 
 ```bat
 rmdir "LICENCE2\SavedVariables"
 ren "LICENCE2\SavedVariables_zaloha" SavedVariables
 ```
 
-> **Pozor:** odkaz odstraňuj jen přes `rmdir` **bez** `/S`. Rekurzivní mazání by mohlo smazat data hlavní licence.
+> **Warning:** remove the link only with `rmdir` **without** `/S`. A recursive delete could erase the main licence's data.
 
-## Licence
+## License
 
-Zdarma pod licencí [MIT](LICENSE). Addon můžeš používat, upravovat i šířit dál, jen u něj zachovej uvedení autora a zdroje: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.
+Free under the [MIT](LICENSE) license. You may use, modify and share the addon, as long as you keep the credit to the author and source: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.

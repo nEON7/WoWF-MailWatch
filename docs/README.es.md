@@ -1,0 +1,94 @@
+# WoWF-MailWatch: MailWatch para WoW Forever
+
+[Čeština](README.cs.md) · [Slovenčina](README.sk.md) · [English](../README.md) · **Español** · [Français](README.fr.md) · [Polski](README.pl.md) · [Italiano](README.it.md) · [Deutsch](README.de.md)
+
+Un pequeño addon para **WoW Forever** (interfaz 16001). Recuerda el correo de todos tus personajes y, al iniciar sesión, te avisa antes de que algo caduque. También puede sugerir qué montones incompletos conviene juntar y en qué personaje.
+
+El addon solo lee y aconseja. Nunca envía ni recoge nada por su cuenta.
+
+## Instalación
+
+1. Copia la carpeta `MailWatch` en `World of Warcraft\_forever_\Interface\AddOns\`.
+2. Escribe `/reload` en el juego o reinícialo.
+3. Abre una vez el buzón con cada personaje, y también el banco si quieres sugerencias de montones.
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `/mw` | abre o cierra la ventana del correo |
+| `/mw stacks` | muestra qué montones conviene juntar |
+| `/mw chat` | muestra el correo en el chat |
+| `/mw days 10` | avisa con 10 días de antelación |
+| `/mw forget Name` | olvida un personaje |
+| `/mw help` | ayuda |
+
+Hay una guía más detallada en [MailWatch/NAVOD.txt](../MailWatch/NAVOD.txt) (solo en checo).
+
+## Vincular varias licencias y cuentas
+
+### Por qué
+
+WoW guarda los datos de los addons por separado para cada licencia (cuenta de WoW):
+
+```
+World of Warcraft\_forever_\WTF\Account\
+├── LICENCE1\SavedVariables\MailWatch.lua
+├── LICENCE2\SavedVariables\MailWatch.lua
+└── LICENCE3\SavedVariables\MailWatch.lua
+```
+
+Por eso MailWatch solo ve los personajes de la licencia con la que estás jugando. La solución es que todas las licencias usen una misma carpeta `SavedVariables`. Las demás apuntan a ella mediante un enlace de Windows llamado junction:
+
+```
+LICENCE1\SavedVariables          carpeta real (licencia principal)
+LICENCE2\SavedVariables  ──────► LICENCE1\SavedVariables
+LICENCE3\SavedVariables  ──────► LICENCE1\SavedVariables
+```
+
+Funciona con varias licencias de una misma cuenta de Battle.net (`12345678#1`, `12345678#2`) y también con **cuentas de Battle.net distintas**. La condición es que se jueguen desde la misma instalación, para que sus carpetas estén en el mismo `WTF\Account`. La carpeta de una licencia solo se crea tras entrar por primera vez en el juego.
+
+No basta con enlazar solo el archivo `MailWatch.lua`. WoW lo sustituye por uno nuevo al guardar y el enlace se pierde.
+
+### Antes de empezar
+
+- **Se comparten los ajustes de todos los addons**, no solo los de MailWatch. Esto afecta a los ajustes de cuenta. Los de cada personaje siguen separados.
+- **Los datos de MailWatch de las demás licencias no se combinan.** Se conservan los de la licencia principal, así que vuelve a abrir el buzón y el banco con los demás personajes.
+- **Varios clientes a la vez se sobrescriben.** Cada cliente carga los datos al iniciar sesión y los guarda al cerrarla o con `/reload`. Prevalece el último que guarda, y se pierde lo que otro haya guardado entretanto. Es fiable si alternas: cierra sesión en una licencia y luego entra con la otra.
+- Las sugerencias de montones solo combinan personajes del mismo reino y facción.
+
+### Con el script
+
+1. Cierra todos los clientes de WoW y, por seguridad, haz una copia de toda la carpeta `WTF`.
+2. Ejecuta `PROPOJIT_LICENCE.bat`. Si no encuentra el juego, pide la ruta. También puedes pasarla como parámetro:
+   ```
+   PROPOJIT_LICENCE.bat "D:\Games\World of Warcraft"
+   ```
+3. El script pregunta en checo. Introduce, en este orden: el número de la versión del juego, el número de la licencia principal y `A` para confirmar (`N` cancela).
+
+El script instala el addon y vincula **todas las demás** licencias de la carpeta a la principal. No borra sus datos originales, solo los renombra a `SavedVariables_zaloha` («zaloha» significa copia de seguridad). Los ajustes de addons que falten en la licencia principal se copian en ella. Las licencias ya vinculadas se omiten, así que, tras añadir otra, basta con ejecutarlo de nuevo y elegir la misma principal.
+
+### Manualmente
+
+Si solo quieres vincular algunas licencias. WoW debe estar cerrado y los comandos se escriben en el Símbolo del sistema (`cmd`):
+
+```bat
+cd /d "C:\Path\World of Warcraft\_forever_\WTF\Account"
+ren "LICENCE2\SavedVariables" SavedVariables_zaloha
+mklink /J "LICENCE2\SavedVariables" "%CD%\LICENCE1\SavedVariables"
+```
+
+Comprobación: `dir /AL "LICENCE2"` debe mostrar `<JUNCTION>` junto a `SavedVariables`.
+
+### Deshacerlo
+
+```bat
+rmdir "LICENCE2\SavedVariables"
+ren "LICENCE2\SavedVariables_zaloha" SavedVariables
+```
+
+> **Atención:** elimina el enlace solo con `rmdir` **sin** `/S`. Un borrado recursivo podría eliminar los datos de la licencia principal.
+
+## Licencia
+
+Gratis bajo la licencia [MIT](../LICENSE). Puedes usar, modificar y compartir el addon, siempre que mantengas la mención del autor y la fuente: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.

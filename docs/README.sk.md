@@ -1,0 +1,94 @@
+# WoWF-MailWatch: MailWatch pre WoW Forever
+
+[Čeština](README.cs.md) · **Slovenčina** · [English](../README.md) · [Español](README.es.md) · [Français](README.fr.md) · [Polski](README.pl.md) · [Italiano](README.it.md) · [Deutsch](README.de.md)
+
+Malý addon pre **WoW Forever** (rozhranie 16001). Pamätá si poštu všetkých tvojich postáv a po prihlásení varuje, skôr než niečo vyprší. Vie aj poradiť, ktoré načaté stacky sa oplatí spojiť a u koho.
+
+Addon iba číta a radí. Nič sám neposiela ani nevyberá.
+
+## Inštalácia
+
+1. Skopíruj priečinok `MailWatch` do `World of Warcraft\_forever_\Interface\AddOns\`.
+2. V hre zadaj `/reload` alebo hru spusti znova.
+3. Na každej postave raz otvor poštovú schránku, a ak chceš rady so stackmi, aj banku.
+
+## Príkazy
+
+| Príkaz | Čo robí |
+|---|---|
+| `/mw` | otvorí alebo zavrie okno s poštou |
+| `/mw stacks` | čo sa oplatí spojiť do stackov |
+| `/mw chat` | vypíše poštu do chatu |
+| `/mw days 10` | varuje 10 dní vopred |
+| `/mw forget Name` | zabudne postavu |
+| `/mw help` | pomocník |
+
+Podrobnosti sú v [MailWatch/NAVOD.txt](../MailWatch/NAVOD.txt) (v češtine).
+
+## Prepojenie viacerých licencií a účtov
+
+### Prečo
+
+WoW ukladá dáta addonov pre každú licenciu zvlášť:
+
+```
+World of Warcraft\_forever_\WTF\Account\
+├── LICENCE1\SavedVariables\MailWatch.lua
+├── LICENCE2\SavedVariables\MailWatch.lua
+└── LICENCE3\SavedVariables\MailWatch.lua
+```
+
+MailWatch preto sám vidí len postavy licencie, na ktorej práve hráš. Riešením je, aby všetky licencie používali jeden spoločný priečinok `SavedVariables`. Ostatné naň povedú odkazom Windows, takzvaným junctionom:
+
+```
+LICENCE1\SavedVariables          skutočný priečinok (hlavná licencia)
+LICENCE2\SavedVariables  ──────► LICENCE1\SavedVariables
+LICENCE3\SavedVariables  ──────► LICENCE1\SavedVariables
+```
+
+Funguje to pre viac licencií na jednom Battle.nete (`12345678#1`, `12345678#2`) aj pre **rôzne Battle.net účty**. Podmienkou je, že sa hrajú z tej istej inštalácie hry, takže majú priečinky v rovnakom `WTF\Account`. Priečinok licencie vznikne až po prvom prihlásení do hry.
+
+Prepojiť len súbor `MailWatch.lua` nestačí. WoW ho pri ukladaní nahradí novým a odkaz zmizne.
+
+### Čo vedieť vopred
+
+- **Zdieľajú sa nastavenia všetkých addonov**, nielen MailWatch. Týka sa to nastavení „na účet“. Nastavenia jednotlivých postáv zostávajú oddelené.
+- **Dáta MailWatch z ostatných licencií sa nezlúčia.** Platia dáta hlavnej licencie, na ostatných postavách potom znova otvor schránku a banku.
+- **Viac klientov naraz sa prepisuje.** Každý klient načíta dáta pri prihlásení a uloží ich pri odhlásení alebo `/reload`. Vyhrá ten, kto uloží posledný, a čo medzitým zapísal iný, sa stratí. Spoľahlivo to funguje, keď licencie striedaš: jednu odhlásiť, potom prihlásiť druhú.
+- Rady k stackom berú len postavy rovnakého realmu a rovnakej frakcie.
+
+### Skriptom
+
+1. Zavri všetkých klientov WoW a pre istotu si skopíruj celý priečinok `WTF`.
+2. Spusti `PROPOJIT_LICENCE.bat`. Keď hru nenájde, opýta sa na cestu. Dá sa mu zadať aj ako parameter:
+   ```
+   PROPOJIT_LICENCE.bat "D:\Games\World of Warcraft"
+   ```
+3. Vyber verziu hry a hlavnú licenciu a potvrď `A` (`N` zruší). Skript sa pýta po česky.
+
+Skript nainštaluje addon a na hlavnú licenciu napojí **všetky ostatné** v priečinku. Ich pôvodné dáta nemaže, iba ich premenuje na `SavedVariables_zaloha`. Nastavenia addonov, ktoré hlavnej licencii chýbajú, do nej skopíruje. Už prepojené licencie preskočí, takže po pridaní ďalšej licencie ho stačí spustiť znova a zvoliť tú istú hlavnú.
+
+### Ručne
+
+Keď chceš prepojiť len niektoré licencie. WoW musí byť zatvorený, príkazy patria do Príkazového riadka (`cmd`):
+
+```bat
+cd /d "C:\Path\World of Warcraft\_forever_\WTF\Account"
+ren "LICENCE2\SavedVariables" SavedVariables_zaloha
+mklink /J "LICENCE2\SavedVariables" "%CD%\LICENCE1\SavedVariables"
+```
+
+Kontrola: `dir /AL "LICENCE2"` má pri `SavedVariables` ukázať `<JUNCTION>`.
+
+### Zrušenie
+
+```bat
+rmdir "LICENCE2\SavedVariables"
+ren "LICENCE2\SavedVariables_zaloha" SavedVariables
+```
+
+> **Pozor:** odkaz odstraňuj iba cez `rmdir` **bez** `/S`. Rekurzívne mazanie by mohlo zmazať dáta hlavnej licencie.
+
+## Licencia
+
+Zadarmo pod licenciou [MIT](../LICENSE). Addon môžeš používať, upravovať aj šíriť ďalej, len pri ňom zachovaj uvedenie autora a zdroja: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.
