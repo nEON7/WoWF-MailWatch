@@ -89,6 +89,13 @@ ren "LICENCE2\SavedVariables_backup" SavedVariables
 
 > **Attention :** supprimez le lien uniquement avec `rmdir`, **sans** `/S`. Une suppression récursive pourrait effacer les données de la licence principale.
 
+## Contact
+
+Une question, un bug ou une idée ? Écrivez-moi ou ouvrez un ticket sur [GitHub](https://github.com/nEON7/WoWF-MailWatch/issues).
+
+- BattleTag: **nEON#2173**
+- Discord: **neon7t**
+
 ## Licence
 
 Gratuit sous licence [MIT](../LICENSE). Vous pouvez utiliser, modifier et partager l'addon, à condition de conserver la mention de l'auteur et de la source : **nEON7**, https://github.com/nEON7/WoWF-MailWatch.

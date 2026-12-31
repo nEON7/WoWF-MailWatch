@@ -89,6 +89,13 @@ ren "LICENCE2\SavedVariables_backup" SavedVariables
 
 > **Pozor:** odkaz odstraňuj iba cez `rmdir` **bez** `/S`. Rekurzívne mazanie by mohlo zmazať dáta hlavnej licencie.
 
+## Kontakt
+
+Otázka, chyba alebo návrh? Napíš mi, alebo to nahlás na [GitHube](https://github.com/nEON7/WoWF-MailWatch/issues).
+
+- BattleTag: **nEON#2173**
+- Discord: **neon7t**
+
 ## Licencia
 
 Zadarmo pod licenciou [MIT](../LICENSE). Addon môžeš používať, upravovať aj šíriť ďalej, len pri ňom zachovaj uvedenie autora a zdroja: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.

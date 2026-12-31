@@ -89,6 +89,13 @@ ren "LICENCE2\SavedVariables_backup" SavedVariables
 
 > **Uwaga:** usuwaj łącze tylko przez `rmdir` **bez** `/S`. Usuwanie rekurencyjne mogłoby skasować dane głównej licencji.
 
+## Kontakt
+
+Pytanie, błąd lub pomysł? Napisz do mnie albo zgłoś to na [GitHubie](https://github.com/nEON7/WoWF-MailWatch/issues).
+
+- BattleTag: **nEON#2173**
+- Discord: **neon7t**
+
 ## Licencja
 
 Za darmo na licencji [MIT](../LICENSE). Możesz używać addonu, zmieniać go i udostępniać dalej, zachowując informację o autorze i źródle: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.
