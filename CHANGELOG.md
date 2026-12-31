@@ -2,7 +2,7 @@
 
 ## 1.7
 
-The window can be switched to Czech, Slovak and Polish, languages the game itself does not offer. Use the menu at the top of the window or `/mw lang cz`. English stays the default.
+The window speaks 8 languages. German, Spanish, French and Italian are chosen automatically by the language of the game, Czech, Slovak and Polish (which the game does not offer) by hand. Use the menu at the top of the window or `/mw lang cz`.
 
 ## 1.6
 

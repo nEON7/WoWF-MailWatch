@@ -23,7 +23,7 @@ L'addon se contente de lire et de conseiller. Il n'envoie et ne récupère jamai
 | `/mw` | ouvre ou ferme la fenêtre du courrier |
 | `/mw stacks` | montre quelles piles regrouper |
 | `/mw chat` | affiche le courrier dans le chat |
-| `/mw lang cz` | langue de la fenêtre : `en`, `cz`, `sk` ou `pl` |
+| `/mw lang cz` | langue de la fenêtre : `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr` ou `it` |
 | `/mw days 10` | avertit 10 jours à l'avance |
 | `/mw forget Name` | oublie un personnage |
 | `/mw help` | aide |

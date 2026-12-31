@@ -23,14 +23,15 @@ POUŽITÍ
 - Výška okna se řídí obsahem. Tažením za pravý dolní roh nastavíš vlastní velikost,
   pravé tlačítko na rohu vrátí automatickou.
 - Okno jde přetáhnout myší a zavřít Escapem; najetí na řádek ukáže celý obsah.
-- /mw lang cz       jazyk okna: en, cz, sk nebo pl (nebo nabídka nahoře v okně)
+- /mw lang cz       jazyk okna: en, cz, sk, pl, de, es, fr, it (nebo nabídka nahoře v okně)
 - /mw days 10       varovat 10 dní dopředu
 - /mw forget Jmeno  zapomene postavu (např. smazanou), u jiného realmu Jmeno-Realm
 - Sleduje jen poštu s předměty, penězi nebo dobírkou (COD).
 
 JAZYK (od verze 1.7)
-- Nabídka EN/CZ/SK/PL je nahoře v okně vedle tlačítka "Stacky". Výchozí je angličtina.
-- Názvy předmětů zůstávají v jazyce hry. V chatu jsou texty bez diakritiky.
+- Nabídka jazyků je nahoře v okně vedle tlačítka "Stacks". Při prvním spuštění se DE, ES,
+  FR a IT zvolí samy podle jazyka hry, jinak angličtina. CZ, SK a PL si vyber ručně.
+- Názvy předmětů zůstávají v jazyce hry. V chatu jsou CZ, SK a PL bez diakritiky.
 - Písmo Carlito je přiložené, protože herní font nemusí umět všechny háčky
   (licence SIL Open Font License 1.1, http://scripts.sil.org/OFL).
 - Texty níže jsou uvedené podle anglického okna.

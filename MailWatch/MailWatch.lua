@@ -24,7 +24,7 @@ local function db()
   MailWatchDB = MailWatchDB or {}
   MailWatchDB.warnDays = MailWatchDB.warnDays or 7
   MailWatchDB.login = MailWatchDB.login or "always"   -- "always", "expiring" or "never"
-  MailWatchDB.lang = MailWatchDB.lang or "EN"         -- see Locale.lua
+  MailWatchDB.lang = MailWatchDB.lang or ns.DEFAULT   -- see Locale.lua
   MailWatchDB.chars = MailWatchDB.chars or {}
   MailWatchDB.items = MailWatchDB.items or {}         -- itemID -> { link, max stack }
   return MailWatchDB
@@ -39,7 +39,7 @@ local function L(text, ...)
 end
 
 local function say(msg)
-  if db().lang ~= "EN" then msg = ns.plain(msg) end
+  if ns.OWN_FONT[db().lang] then msg = ns.plain(msg) end
   DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. msg)
 end
 
@@ -395,7 +395,7 @@ local view = "all"                        -- "all" mail, "warn" = expiring mail,
 -- so those languages use the font that comes with the addon.
 local fonts = {}
 local function setFont(fontString, base, bigger)
-  if db().lang == "EN" then return fontString:SetFontObject(base) end
+  if not ns.OWN_FONT[db().lang] then return fontString:SetFontObject(base) end
   if not fonts[base] then
     local font = CreateFont("MailWatch" .. base)
     font:CopyFontObject(base)
@@ -776,7 +776,7 @@ SlashCmdList.MAILWATCH = function(msg)
     if db().chars[key] then db().chars[key] = nil; say(L("forgot %s.", arg))
     else say(L("unknown character %s.", arg)) end
   elseif cmd == "help" then
-    say("/mw - open/close the window | /mw stacks - what to merge | /mw chat - list in chat | /mw days N - warn N days ahead | /mw lang cz - language (en, cz, sk, pl) | /mw forget Name[-Realm] - drop a character")
+    say("/mw - open/close the window | /mw stacks - what to merge | /mw chat - list in chat | /mw days N - warn N days ahead | /mw lang cz - language (en, cz, sk, pl, de, es, fr, it) | /mw forget Name[-Realm] - drop a character")
   elseif cmd == "chat" then
     printChat()
   elseif cmd == "stacks" or cmd == "stack" then

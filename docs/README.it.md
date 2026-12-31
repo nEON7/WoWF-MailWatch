@@ -23,7 +23,7 @@ L'addon legge e consiglia soltanto. Non invia né ritira mai nulla da solo.
 | `/mw` | apre o chiude la finestra della posta |
 | `/mw stacks` | mostra quali pile conviene unire |
 | `/mw chat` | elenca la posta in chat |
-| `/mw lang cz` | lingua della finestra: `en`, `cz`, `sk` o `pl` |
+| `/mw lang cz` | lingua della finestra: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr` o `it` |
 | `/mw days 10` | avvisa con 10 giorni di anticipo |
 | `/mw forget Name` | dimentica un personaggio |
 | `/mw help` | aiuto |

@@ -23,7 +23,7 @@ The addon only reads and advises. It never sends or collects anything by itself.
 | `/mw` | opens or closes the mail window |
 | `/mw stacks` | shows which stacks are worth merging |
 | `/mw chat` | lists the mail in chat |
-| `/mw lang cz` | window language: `en`, `cz`, `sk` or `pl` |
+| `/mw lang cz` | window language: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr` or `it` |
 | `/mw days 10` | warns 10 days ahead |
 | `/mw forget Name` | forgets a character |
 | `/mw help` | help |
