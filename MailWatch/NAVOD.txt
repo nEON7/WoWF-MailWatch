@@ -52,6 +52,10 @@ SPOJOVÁNÍ STACKŮ (od verze 1.6)
 - Co se nevejde, jde skladové postavě (storage), té ale nechá 4 místa volná. Když není místo
   ani tam, plán napíše "no room, leave it": nech to v poště, do vypršení nic nezabírá.
 - Dole je, kolik míst by zabralo vybrání celé pošty, když se do tašek nevejde.
+- První řádek ve Stackách je přepínač "count in the bank of ..." (ukáže se, až skladová postava
+  jednou otevře banku; ve výchozím stavu je vypnutý). Kliknutím ho zapneš: plán pak počítá i s místem
+  v její bance a vypíše, co do ní poslat z přecpaných schránek. Suroviny, ze kterých postava
+  sama vyrábí, jí nechá.
 - "saves N" = kolik slotů ušetříš. "send N from your bags" = tolik můžeš poslat hned;
   tyhle řádky jsou nahoře. Najetí myší ukáže, kde co leží.
 - Vynechává soulbound věci, dobírky a postavy jiné frakce nebo jiného realmu.

@@ -23,7 +23,7 @@ L'addon legge e consiglia soltanto. Non invia né ritira mai nulla da solo.
 | `/mw` | apre o chiude la finestra della posta |
 | `/mw stacks` | mostra quali pile conviene unire, con un unico piano per tutti i personaggi: chi invia cosa a chi e in quale ordine accedere. Il menu sotto il titolo o un clic su una riga mostra un solo personaggio. Conta anche gli spazi liberi, così non raccoglie un personaggio con le borse piene |
 | `/mw craft` | mostra cosa può creare ogni personaggio con i materiali di tutti insieme e cosa manca a una ricetta. Accedi una volta con ogni personaggio perché l'addon ne conosca le ricette |
-| `/mw storage Name` | chi prende ciò che non entra altrove. Senza impostazione è il personaggio con più spazi liberi nelle borse, `off` lo disattiva. Ciò che non entra nemmeno lì va lasciato nella posta |
+| `/mw storage Name` | chi prende ciò che non entra altrove. Senza impostazione è il personaggio con più spazi liberi nelle borse, `off` lo disattiva. Ciò che non entra nemmeno lì va lasciato nella posta. Dopo che ha aperto la banca una volta, un interruttore in alto nella vista delle pile (spento di default) la include ed elenca cosa spostarvi dalle cassette troppo piene |
 | `/mw chat` | elenca la posta in chat |
 | `/mw lang cz` | lingua della finestra: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` o `tw` |
 | `/mw days 10` | avvisa con 10 giorni di anticipo |

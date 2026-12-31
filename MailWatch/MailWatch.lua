@@ -386,7 +386,8 @@ local PLACES = { "bags", "bank", "mail" }
 -- enough room in their bags, then to need the fewest logins, then to have a use for the
 -- item in their professions, then to need the fewest letters and attachments.
 -- What does not fit anywhere goes to the storage character, or stays where it is: waiting
--- mail takes no bag slots. The bank is left alone, so that nobody has to go there.
+-- mail takes no bag slots. The bank is left alone, so that nobody has to go there; only
+-- the storage character's one can be counted in, by a click in the window (db().useBank).
 local COST_ROOM, COST_STAY, COST_LOGIN, COST_STORE, COST_USELESS, COST_LETTER = 1e11, 2e8, 1e8, 1e6, 1e5, 1e3
 local RESERVE = 4                         -- slots left free on the storage character
 local STAY = { key = "-" }                -- instead of a collector: leave the item for now
@@ -530,7 +531,9 @@ local function newScore(groups, targets, logins, storage)
     local letters, parts, over = 0, {}, 0
     for key, n in pairs(need) do
       local free = chars[key].free         -- nil = not seen yet, do not hold it against anybody
-      if free and key == storage then free = math.max(0, free - RESERVE) end
+      if free and key == storage then
+        free = math.max(0, free - RESERVE) + (db().useBank and chars[key].bankFree or 0)
+      end
       if free and n > 0 and n > free then over = over + n - free end
     end
     score.over = over
@@ -798,6 +801,8 @@ local function mergeText(g)
   if #g.moves > 0 then
     t = t .. BLUE .. g.target.name .. "|r"
     if g.target == g.guest then t = t .. " " .. GREY .. L("(storage)") .. "|r" end
+  elseif g.banked then
+    t = t .. BLUE .. g.banked .. "|r " .. GREY .. L("(storage)") .. "|r"
   elseif g.stay and #g.merging == 0 then
     t = t .. L("no room, leave it") .. stayText(g.owners)
   else
@@ -828,24 +833,78 @@ local function sortedNames(set)
   return table.concat(out, ", ")
 end
 
--- Bag slots it takes to empty the whole mailbox (without COD), per character
-local function mailSlots()
-  local d, sums, out = db(), {}, {}
+-- Everything that waits in the mail (without COD): charKey -> itemID -> { n, full, link, exp }
+local function waiting()
+  local d, out = db(), {}
   for _, e in ipairs(collect()) do
     if e.state ~= "gone" and (e.m.cod or 0) == 0 then
       for _, item in ipairs(e.m.items) do
         local id = tonumber(item:match("item:(%d+)")) or 0
-        sums[e.key] = sums[e.key] or {}
-        sums[e.key][id] = (sums[e.key][id] or 0) + (tonumber(item:match("|rx(%d+)$")) or 1)
+        local link, count = item:match("^(.*|r)x(%d+)$")
+        count = tonumber(count) or 1
+        local max = d.items[id] and d.items[id].max or maxStack(id) or 1
+        out[e.key] = out[e.key] or {}
+        local w = out[e.key][id] or { id = id, link = link or item, max = max, n = 0, full = 0, exp = e.exp }
+        out[e.key][id] = w
+        w.n, w.exp = w.n + count, math.min(w.exp, e.exp)
+        if count >= max then w.full = w.full + count end
       end
     end
   end
-  for key, items in pairs(sums) do
-    for id, n in pairs(items) do
-      local max = d.items[id] and d.items[id].max or maxStack(id) or 1
+  return out
+end
+
+-- Bag slots it takes to empty the whole mailbox, per character
+local function mailSlots(mail)
+  local d, out = db(), {}
+  for key, items in pairs(mail) do
+    for id, w in pairs(items) do
       local room = 0                       -- in the stacks that are already in the bags
-      for _, count in ipairs(d.chars[key] and d.chars[key].bags and d.chars[key].bags[id] or {}) do room = room + max - count end
-      out[key] = (out[key] or 0) + math.max(0, math.ceil((n - room) / max))
+      for _, count in ipairs(d.chars[key] and d.chars[key].bags and d.chars[key].bags[id] or {}) do room = room + w.max - count end
+      out[key] = (out[key] or 0) + math.max(0, math.ceil((w.n - room) / w.max))
+    end
+  end
+  return out
+end
+
+-- With the bank counted in: what to move there from mailboxes that do not fit into the
+-- bags, soonest expiring first. Left out is what the plan already deals with and what the
+-- owner crafts with. Returns charKey -> { { id, link, n, exp }, ..., slots = N }
+local function bankMoves(groups, plan)
+  local chars, key = db().chars, storageKey()
+  local c = key and chars[key]
+  if not db().useBank or not c or not c.bankFree then return {} end
+  local mail, planned, all, out = waiting(), {}, {}, {}
+  local slots, crafters = mailSlots(mail), recipeUsers()
+  for _, g in ipairs(groups) do
+    for _, m in ipairs(g.moves) do planned[m.from.key .. g.id] = true end
+    for _, o in ipairs(g.merging) do planned[o.key .. g.id] = true end
+  end
+  for from, items in pairs(mail) do
+    local f = chars[from]
+    if from ~= key and f and f.free and slots[from] > f.free and f.realm == c.realm and f.faction == c.faction then
+      for id, w in pairs(items) do
+        local n = planned[from .. id] and w.full or w.n
+        if n > 0 and not (crafters[id] and crafters[id][from]) then
+          all[#all + 1] = { from = from, id = id, link = w.link, max = w.max, n = n, exp = w.exp }
+        end
+      end
+    end
+  end
+  table.sort(all, function(a, b)
+    if a.exp ~= b.exp then return a.exp < b.exp end
+    if a.from ~= b.from then return a.from < b.from end
+    return a.id < b.id
+  end)
+  local room = c.bankFree + math.max(0, (c.free or 0) - RESERVE) - math.max(0, plan.chars[key] and plan.chars[key].need or 0)
+  for _, m in ipairs(all) do
+    local take = math.min(math.ceil(m.n / m.max), room)
+    if take > 0 then
+      room = room - take
+      m.n = math.min(m.n, take * m.max)
+      out[m.from] = out[m.from] or { slots = 0 }
+      out[m.from].slots = out[m.from].slots + take
+      table.insert(out[m.from], m)
     end
   end
   return out
@@ -864,9 +923,31 @@ end
 local function buildStackLines(who)
   local groups, plan = findMerges()
   local out, chars = {}, db().chars
+  local store = storageKey()
+  local moves = bankMoves(groups, plan)
+  local moveTitle = "|cffffd100" .. L("Move to the bank of %s:", store and chars[store].name or "") .. "|r"
+  if store and chars[store].bankFree then
+    out[1] = { entry = { toggle = true }, text = (db().useBank and "|cff40ff40[x]|r " or GREY .. "[  ]|r ")
+      .. L("count in the bank of %s (free: %d)", chars[store].name, chars[store].bankFree) }
+  end
+  local function moveRows()                -- who has something for the bank
+    if not next(moves) then return end
+    out[#out + 1] = { entry = { char = store }, text = moveTitle }
+    local keys = {}
+    for key in pairs(moves) do keys[#keys + 1] = key end
+    table.sort(keys)
+    for _, key in ipairs(keys) do
+      out[#out + 1] = { entry = { char = key }, text = "   " .. BLUE .. chars[key].name .. "|r - " .. L("send: %d", moves[key].slots)
+        .. ", " .. L("letters: %d", math.ceil(moves[key].slots / MAX_SEND)) }
+    end
+  end
   if who then
     local p = plan.chars[who]
-    if not p then return { { text = L("Nothing here."), entry = { char = false } } } end
+    if not p and not moves[who] and not (who == store and next(moves)) then
+      out[#out + 1] = { text = L("Nothing here."), entry = { char = false } }
+      return out
+    end
+    p = p or { to = {}, from = {}, merge = {}, stay = {}, sending = 0, need = 0 }
     for _, step in ipairs(plan.order) do      -- recipients in login order
       local list = p.to[step.key]
       if list and not step.again then
@@ -884,6 +965,16 @@ local function buildStackLines(who)
         out[#out + 1] = { entry = { merge = m.g }, text = "   " .. m.g.link .. " " .. placesText(m.owner, m.g.max) }
       end
     end
+    local banked = {}
+    if moves[who] then
+      out[#out + 1] = { entry = { char = store }, text = moveTitle .. " " .. GREY .. "("
+        .. L("letters: %d", math.ceil(moves[who].slots / MAX_SEND)) .. ")|r" }
+      for _, m in ipairs(moves[who]) do
+        banked[m.id] = true
+        out[#out + 1] = { entry = { char = store }, text = "   " .. withCount(m.link, m.n) .. stayText({ m }) }
+      end
+    elseif who == store then moveRows() end
+    for i = #p.stay, 1, -1 do if banked[p.stay[i].g.id] then table.remove(p.stay, i) end end
     if #p.stay > 0 then
       out[#out + 1] = { entry = { char = false }, text = "|cffffd100" .. L("No room, leave for now:") .. "|r" }
       for _, m in ipairs(p.stay) do
@@ -894,7 +985,7 @@ local function buildStackLines(who)
   end
 
   if #plan.order > 1 then
-    out[1] = { text = "|cffffd100" .. L("Login order:") .. "|r" }
+    out[#out + 1] = { text = "|cffffd100" .. L("Login order:") .. "|r" }
     for i, step in ipairs(plan.order) do
       local p, parts = plan.chars[step.key], {}
       if step.again then parts[1] = L("collect mail")
@@ -905,10 +996,14 @@ local function buildStackLines(who)
       out[#out + 1] = { entry = { char = step.key }, text = format("%d. %s%s|r - %s", i, BLUE, chars[step.key].name, table.concat(parts, ", ")) .. (step.again and "" or roomText(step.key, p)) }
     end
   end
+  moveRows()
+  local banked = {}
+  for _, list in pairs(moves) do for _, m in ipairs(list) do banked[m.id] = true end end
+  for _, g in ipairs(groups) do if g.stay and banked[g.id] then g.banked = chars[store].name end end
   for _, g in ipairs(groups) do out[#out + 1] = { text = mergeText(g), entry = { merge = g } } end
-  if #groups == 0 then out[1] = { text = L("Nothing to merge.") } end
+  if #groups == 0 then out[#out + 1] = { text = L("Nothing to merge.") } end
   local slots = {}
-  for key, n in pairs(mailSlots()) do
+  for key, n in pairs(mailSlots(waiting())) do
     local c = chars[key]
     if c and c.free and n > c.free then slots[key] = format("%s %d (%s)", c.name, n, L("free slots: %d", c.free)) end
   end
@@ -1131,13 +1226,17 @@ end
 -- the character a click on a row leads to; a click on the one already shown goes back to all
 local function rowChar(e)
   local key
-  if not e then return end
+  if not e or e.toggle then return end
   if e.char ~= nil then key = e.char elseif e.merge then key = (e.merge.target or e.merge.owners[1]).key else key = e.key end
   if state.who and (key == state.who or not key) then return false end
   return db().chars[key] and key or nil
 end
 
 local function rowClick(row, button)
+  if button == "LeftButton" and row.entry and row.entry.toggle then
+    db().useBank = not db().useBank or nil
+    return showWindow(view, true)
+  end
   local key = rowChar(row.entry)
   if button ~= "LeftButton" or key == nil or key == state.who then return end
   state.who = key
@@ -1155,7 +1254,7 @@ end
 -- full content of a mail (the row itself shows only the first 3 items)
 local function rowTooltip(row)
   local e = row.entry
-  if not e then return end
+  if not e or e.toggle then return end
   if e.char ~= nil and (rowChar(e) == nil or rowChar(e) == state.who) then return end
   openTip(row, "ANCHOR_RIGHT")
   if e.char ~= nil then

@@ -19,6 +19,8 @@ for _, code in ipairs(ns.LANGS) do ns.HAS[code] = true end
 
 ns.TEXT = {
   CZ = {
+    ["count in the bank of %s (free: %d)"] = "počítat s bankou postavy %s (volno: %d)",
+    ["Move to the bank of %s:"] = "Přesuň do banky, postava %s:",
     ["no room, leave it"] = "není místo, nech to být",
     ["mail expires in %s"] = "pošta vyprší za %s",
     ["No room, leave for now:"] = "Není místo, zatím nech být:",
@@ -78,6 +80,8 @@ ns.TEXT = {
     ["unknown character %s."] = "postavu %s neznám.",
   },
   SK = {
+    ["count in the bank of %s (free: %d)"] = "počítať s bankou postavy %s (voľno: %d)",
+    ["Move to the bank of %s:"] = "Presuň do banky, postava %s:",
     ["no room, leave it"] = "nie je miesto, nechaj to tak",
     ["mail expires in %s"] = "pošta vyprší za %s",
     ["No room, leave for now:"] = "Nie je miesto, zatiaľ nechaj tak:",
@@ -137,6 +141,8 @@ ns.TEXT = {
     ["unknown character %s."] = "postavu %s nepoznám.",
   },
   PL = {
+    ["count in the bank of %s (free: %d)"] = "uwzględnij bank postaci %s (wolne: %d)",
+    ["Move to the bank of %s:"] = "Przenieś do banku, postać %s:",
     ["no room, leave it"] = "brak miejsca, zostaw",
     ["mail expires in %s"] = "poczta wygasa za %s",
     ["No room, leave for now:"] = "Brak miejsca, na razie zostaw:",
@@ -196,6 +202,8 @@ ns.TEXT = {
     ["unknown character %s."] = "nie znam postaci %s.",
   },
   DE = {
+    ["count in the bank of %s (free: %d)"] = "Bank von %s mitzählen (frei: %d)",
+    ["Move to the bank of %s:"] = "In die Bank von %s verschieben:",
     ["no room, leave it"] = "kein Platz, liegen lassen",
     ["mail expires in %s"] = "Post läuft ab in %s",
     ["No room, leave for now:"] = "Kein Platz, vorerst liegen lassen:",
@@ -262,6 +270,8 @@ ns.TEXT = {
     ["unknown character %s."] = "Charakter %s ist unbekannt.",
   },
   ES = {
+    ["count in the bank of %s (free: %d)"] = "contar el banco de %s (libre: %d)",
+    ["Move to the bank of %s:"] = "Mover al banco de %s:",
     ["no room, leave it"] = "no cabe, déjalo",
     ["mail expires in %s"] = "el correo caduca en %s",
     ["No room, leave for now:"] = "No cabe, déjalo por ahora:",
@@ -328,6 +338,8 @@ ns.TEXT = {
     ["unknown character %s."] = "personaje desconocido: %s.",
   },
   FR = {
+    ["count in the bank of %s (free: %d)"] = "compter la banque de %s (libre : %d)",
+    ["Move to the bank of %s:"] = "À déplacer dans la banque de %s :",
     ["no room, leave it"] = "pas de place, laisse-le",
     ["mail expires in %s"] = "le courrier expire dans %s",
     ["No room, leave for now:"] = "Pas de place, à laisser pour l'instant :",
@@ -394,6 +406,8 @@ ns.TEXT = {
     ["unknown character %s."] = "personnage inconnu : %s.",
   },
   IT = {
+    ["count in the bank of %s (free: %d)"] = "conta la banca di %s (liberi: %d)",
+    ["Move to the bank of %s:"] = "Sposta nella banca di %s:",
     ["no room, leave it"] = "non c'è spazio, lascialo",
     ["mail expires in %s"] = "la posta scade tra %s",
     ["No room, leave for now:"] = "Non c'è spazio, lascia per ora:",
@@ -460,6 +474,8 @@ ns.TEXT = {
     ["unknown character %s."] = "personaggio sconosciuto: %s.",
   },
   PT = {
+    ["count in the bank of %s (free: %d)"] = "contar o banco de %s (livre: %d)",
+    ["Move to the bank of %s:"] = "Mover para o banco de %s:",
     ["no room, leave it"] = "sem espaço, deixe",
     ["mail expires in %s"] = "o correio expira em %s",
     ["No room, leave for now:"] = "Sem espaço, deixe por enquanto:",
@@ -526,6 +542,8 @@ ns.TEXT = {
     ["unknown character %s."] = "personagem desconhecido: %s.",
   },
   RU = {
+    ["count in the bank of %s (free: %d)"] = "учитывать банк персонажа %s (свободно: %d)",
+    ["Move to the bank of %s:"] = "Переложить в банк персонажа %s:",
     ["no room, leave it"] = "нет места, оставьте",
     ["mail expires in %s"] = "почта истекает через %s",
     ["No room, leave for now:"] = "Нет места, пока оставьте:",
@@ -592,6 +610,8 @@ ns.TEXT = {
     ["unknown character %s."] = "персонаж %s неизвестен.",
   },
   KR = {
+    ["count in the bank of %s (free: %d)"] = "%s의 은행 포함 (빈 칸: %d)",
+    ["Move to the bank of %s:"] = "%s의 은행으로 옮기기:",
     ["no room, leave it"] = "공간 없음, 그대로 두세요",
     ["mail expires in %s"] = "우편 만료까지 %s",
     ["No room, leave for now:"] = "공간 없음, 일단 그대로 두기:",
@@ -658,6 +678,8 @@ ns.TEXT = {
     ["unknown character %s."] = "알 수 없는 캐릭터: %s",
   },
   CN = {
+    ["count in the bank of %s (free: %d)"] = "计入%s的银行(空位:%d)",
+    ["Move to the bank of %s:"] = "移到%s的银行:",
     ["no room, leave it"] = "没有空位,先留着",
     ["mail expires in %s"] = "邮件将在%s后过期",
     ["No room, leave for now:"] = "没有空位,暂时留着:",
@@ -724,6 +746,8 @@ ns.TEXT = {
     ["unknown character %s."] = "未知角色: %s",
   },
   TW = {
+    ["count in the bank of %s (free: %d)"] = "計入%s的銀行(空位:%d)",
+    ["Move to the bank of %s:"] = "移到%s的銀行:",
     ["no room, leave it"] = "沒有空位,先留著",
     ["mail expires in %s"] = "郵件將在%s後過期",
     ["No room, leave for now:"] = "沒有空位,暫時留著:",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11
+
+A switch at the top of the Stacks view counts in the bank of the storage character. It is off by default and shows up once that bank has been opened. When on, the window also lists what to move there from mailboxes that do not fit into the bags; materials the owner crafts with stay.
+
 ## 1.10
 
 The plan never overfills bags with a known number of free slots. Items that do not fit go to a storage character (the one with the most free slots, or `/mw storage Name`), and when even that is full, the plan says to leave them in the mail and when that mail expires. The window also shows how many slots a full mailbox would take. The bank is no longer a part of the merging plan, so nobody has to go there; its contents still count as crafting materials.

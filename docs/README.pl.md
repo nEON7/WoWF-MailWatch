@@ -23,7 +23,7 @@ Addon tylko czyta i doradza. Niczego sam nie wysyła ani nie odbiera.
 | `/mw` | otwiera lub zamyka okno poczty |
 | `/mw stacks` | co warto połączyć w stosy, z jednym planem dla wszystkich postaci: kto komu co wysyła i w jakiej kolejności się logować. Menu pod tytułem lub kliknięcie wiersza pokazuje jedną postać. Uwzględnia też wolne miejsce w torbach, więc zbierać nie będzie postać z pełnymi torbami |
 | `/mw craft` | co każda postać wytworzy z materiałów wszystkich postaci razem i czego brakuje do przepisu. Zaloguj się raz na każdą postać, aby dodatek poznał jej przepisy |
-| `/mw storage Name` | kto bierze rzeczy, które nie mieszczą się gdzie indziej. Bez ustawienia jest to postać z największą liczbą wolnych miejsc w torbach, `off` to wyłącza. Co nie zmieści się nawet tam, plan radzi zostawić w poczcie |
+| `/mw storage Name` | kto bierze rzeczy, które nie mieszczą się gdzie indziej. Bez ustawienia jest to postać z największą liczbą wolnych miejsc w torbach, `off` to wyłącza. Co nie zmieści się nawet tam, plan radzi zostawić w poczcie. Gdy raz otworzy bank, przełącznik u góry widoku stosów (domyślnie wyłączony) uwzględni go i pokaże, co przenieść tam z przepełnionych skrzynek |
 | `/mw chat` | wypisuje pocztę na czacie |
 | `/mw lang cz` | język okna: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` lub `tw` |
 | `/mw days 10` | ostrzega 10 dni wcześniej |
