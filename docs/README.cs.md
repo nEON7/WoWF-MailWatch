@@ -6,9 +6,10 @@ Malý addon pro **WoW Forever** (rozhraní 16001). Pamatuje si poštu všech tv�
 
 Sám od sebe nic nevybírá, neposílá ani nepřesouvá: každý krok u schránky i banky spustíš kliknutím.
 
-![MailWatch](screenshot-mail-cs.png)
-
-![MailWatch stacks](screenshot-stacks-cs.png)
+<img src="screenshot-mail-cs.png" alt="MailWatch - mail" width="400">
+<img src="screenshot-stacks-cs.png" alt="MailWatch - stacks" width="400">
+<img src="screenshot-crafting-cs.png" alt="MailWatch - crafting" width="400">
+<img src="screenshot-languages.png" alt="MailWatch - 13 languages" width="400">
 
 ## Instalace
 

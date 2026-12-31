@@ -6,9 +6,10 @@ Un pequeño addon para **WoW Forever** (interfaz 16001). Recuerda el correo de t
 
 No saca, envía ni mueve nada por su cuenta: cada paso en el buzón o en el banco empieza con tu clic.
 
-![MailWatch](screenshot-mail-es.png)
-
-![MailWatch stacks](screenshot-stacks-es.png)
+<img src="screenshot-mail-es.png" alt="MailWatch - mail" width="400">
+<img src="screenshot-stacks-es.png" alt="MailWatch - stacks" width="400">
+<img src="screenshot-crafting-es.png" alt="MailWatch - crafting" width="400">
+<img src="screenshot-languages.png" alt="MailWatch - 13 languages" width="400">
 
 ## Instalación
 

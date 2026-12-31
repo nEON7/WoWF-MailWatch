@@ -6,9 +6,10 @@ Ein kleines Addon für **WoW Forever** (Interface 16001). Es merkt sich die Post
 
 Von allein wird nichts herausgenommen, verschickt oder verschoben: Jeder Schritt am Briefkasten oder in der Bank beginnt mit deinem Klick.
 
-![MailWatch](screenshot-mail-de.png)
-
-![MailWatch stacks](screenshot-stacks-de.png)
+<img src="screenshot-mail-de.png" alt="MailWatch - mail" width="400">
+<img src="screenshot-stacks-de.png" alt="MailWatch - stacks" width="400">
+<img src="screenshot-crafting-de.png" alt="MailWatch - crafting" width="400">
+<img src="screenshot-languages.png" alt="MailWatch - 13 languages" width="400">
 
 ## Installation
 

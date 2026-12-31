@@ -6,9 +6,10 @@ Un piccolo addon per **WoW Forever** (interfaccia 16001). Ricorda la posta di tu
 
 Non ritira, invia o sposta nulla da solo: ogni passo alla cassetta postale o in banca inizia con un tuo clic.
 
-![MailWatch](screenshot-mail-it.png)
-
-![MailWatch stacks](screenshot-stacks-it.png)
+<img src="screenshot-mail-it.png" alt="MailWatch - mail" width="400">
+<img src="screenshot-stacks-it.png" alt="MailWatch - stacks" width="400">
+<img src="screenshot-crafting-it.png" alt="MailWatch - crafting" width="400">
+<img src="screenshot-languages-it.png" alt="MailWatch - 13 languages" width="400">
 
 ## Installazione
 

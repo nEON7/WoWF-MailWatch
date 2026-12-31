@@ -6,9 +6,10 @@ Mały addon do **WoW Forever** (interfejs 16001). Zapamiętuje pocztę wszystkic
 
 Sam z siebie niczego nie odbiera, nie wysyła ani nie przenosi: każdy krok przy skrzynce i w banku zaczyna się od twojego kliknięcia.
 
-![MailWatch](screenshot-mail-pl.png)
-
-![MailWatch stacks](screenshot-stacks-pl.png)
+<img src="screenshot-mail-pl.png" alt="MailWatch - mail" width="400">
+<img src="screenshot-stacks-pl.png" alt="MailWatch - stacks" width="400">
+<img src="screenshot-crafting-pl.png" alt="MailWatch - crafting" width="400">
+<img src="screenshot-languages.png" alt="MailWatch - 13 languages" width="400">
 
 ## Instalacja
 

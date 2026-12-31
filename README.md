@@ -6,9 +6,11 @@ A small addon for **WoW Forever** (interface 16001). It remembers the mail of al
 
 Nothing is taken, sent or moved on its own: every step at the mailbox or the bank starts with your click.
 
-![MailWatch](docs/screenshot-mail.png)
-
-![MailWatch stacks](docs/screenshot-stacks.png)
+<img src="docs/screenshot-mail.png" alt="MailWatch - mail" width="400">
+<img src="docs/screenshot-stacks.png" alt="MailWatch - stacks" width="400">
+<img src="docs/screenshot-crafting.png" alt="MailWatch - crafting" width="400">
+<img src="docs/screenshot-search.png" alt="MailWatch - search" width="400">
+<img src="docs/screenshot-languages.png" alt="MailWatch - 13 languages" width="400">
 
 ## Installation
 
