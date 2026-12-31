@@ -1507,8 +1507,8 @@ end
 
 -- ---- Button that does the work at the mailbox ---------------------------
 -- Every step starts with a click of the player: the first click takes the items of one
--- letter out of the mail and stacks them, the second one fills in the letter. Sending it
--- is left to the player and the Send button of the game.
+-- letter out of the mail and stacks them, the second one fills in the letter, so that the
+-- player can look at it, and the third one sends it.
 
 local job                                 -- running only between a click and the end of its step
 
@@ -1682,12 +1682,44 @@ local function fillLetter(batch)
   return true
 end
 
+-- Press the Send button of the game, if the form still holds the letter of the batch
+local function sendLetter(batch)
+  local name = SendMailNameEditBox:GetText()
+  if not name or name == "" or keyFromName(name) ~= batch.to then return end
+  local wanted, found = {}, false
+  for _, item in ipairs(batch.items) do wanted[item.id] = true end
+  for i = 1, MAX_SEND do
+    local link = GetSendMailItemLink(i)
+    if link then
+      if not wanted[tonumber(link:match("item:(%d+)"))] then return end
+      found = true
+    end
+  end
+  if not found then return end
+  if SendMailMailButton then
+    if not SendMailMailButton:IsEnabled() then
+      say("The Send button of the game is disabled - check the recipient and the money for postage.")
+      return
+    end
+    SendMailMailButton:Click()
+  else
+    SendMail(name, SendMailSubjectEditBox:GetText(), "")
+  end
+  return true
+end
+
+local sentAt                              -- waiting for the server to take the letter
 local function actionClick(_, button)
   local c = db().chars[myKey]
+  hideTip()
   if button == "RightButton" then
-    job, c.batch = nil, nil
-  elseif job or not mailOpen() then
+    job, c.batch, sentAt = nil, nil, nil
+  elseif job or sentAt or not mailOpen() then
     return
+  elseif c.batch and c.batch.filled and sendLetter(c.batch) then
+    local now = GetTime()
+    sentAt = now
+    C_Timer.After(5, function() if sentAt == now then sentAt = nil; updateAction() end end)
   elseif c.batch and c.batch.ready then
     if fillLetter(c.batch) then c.batch.filled = true elseif not GetCursorInfo() then c.batch = nil end
   else
@@ -1709,15 +1741,15 @@ function updateAction()
   if not batch then return win.action:Hide() end
   local name, n = batch.to and db().chars[batch.to] and db().chars[batch.to].name, #batch.items
   local text
-  if job then text = L("Working...")
+  if job or sentAt then text = L("Working...")
   elseif n == 0 then text = L("Make room in your bags first")
-  elseif batch.filled then text = L("Check the letter and press Send")
+  elseif batch.filled then text = L("Send the letter to %s: %d", name or "?", n)
   elseif batch.ready then text = L("Write the letter to %s: %d", name or "?", n)
   elseif batch.to then text = L("Take from mail for %s: %d", name or "?", n)
   else text = L("Take from mail and merge: %d", n) end
   setFont(win.action.text, "GameFontNormal")
   win.action.text:SetText(text)
-  win.action:SetEnabled(not job and n > 0)
+  win.action:SetEnabled(not job and not sentAt and n > 0)
   win.action:Show()
 end
 
@@ -1856,10 +1888,12 @@ f:SetScript("OnEvent", function(_, event)
   elseif event == "MAIL_SEND_SUCCESS" then
     local c = db().chars[myKey]
     if outgoing and c.batch and c.batch.filled and c.batch.to == outgoing.key then c.batch = nil end
+    sentAt = nil
     commitOutgoing()
     refreshWindow()
   elseif event == "MAIL_FAILED" then
-    outgoing = nil
+    outgoing, sentAt = nil, nil
+    updateAction()
   end
 end)
 

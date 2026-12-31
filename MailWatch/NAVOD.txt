@@ -62,7 +62,7 @@ SPOJOVÁNÍ STACKŮ (od verze 1.6)
 - Vynechává soulbound věci, dobírky a postavy jiné frakce nebo jiného realmu.
 - Tlačítko pod oknem (od verze 1.13, ve Stackách u otevřené schránky) práci odkliká:
   1. klik "Take from mail" vybere z pošty věci na jeden dopis (nejvýš 12 stacků) a spojí je,
-  2. klik "Write the letter" připraví dopis, 3. zkontroluj ho a odešli tlačítkem hry.
+  2. klik "Write the letter" připraví dopis, 3. klik "Send the letter" ho odešle (před ním si ho můžeš prohlédnout).
   Pak tlačítko nabídne další dopis. Najetí myší ukáže, co v něm bude; pravé tlačítko ho zahodí.
 - Samo od sebe nic nevybírá ani neposílá.
 

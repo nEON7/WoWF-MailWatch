@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14
+
+The third click on the button at the mailbox sends the prepared letter.
+
 ## 1.13
 
 A button under the Stacks view does the work at the mailbox, one letter at a time: the first click takes the items out of the mail and stacks them, the second one fills in the letter, and you send it yourself. Mail already on its way to the storage character counts against its free space.

@@ -21,7 +21,7 @@ El addon solo lee y aconseja. Nunca envía ni recoge nada por su cuenta.
 | Comando | Qué hace |
 |---|---|
 | `/mw` | abre o cierra la ventana del correo |
-| `/mw stacks` | muestra qué pilas conviene juntar, con un solo plan para todos los personajes: quién envía qué a quién y en qué orden conectarse. El menú bajo el título o un clic en una fila muestra un solo personaje. También cuenta los huecos libres, para que no reúna las cosas un personaje con las bolsas llenas. Con el buzón abierto, un botón bajo la ventana saca del correo los objetos de una carta, los junta y prepara la carta; tú la revisas y la envías |
+| `/mw stacks` | muestra qué pilas conviene juntar, con un solo plan para todos los personajes: quién envía qué a quién y en qué orden conectarse. El menú bajo el título o un clic en una fila muestra un solo personaje. También cuenta los huecos libres, para que no reúna las cosas un personaje con las bolsas llenas. Con el buzón abierto, un botón bajo la ventana saca del correo los objetos de una carta, los junta, prepara la carta y la envía, un clic por paso |
 | `/mw craft` | muestra qué puede fabricar cada personaje con los materiales de todos juntos y qué le falta a una receta. Conéctate una vez con cada personaje para que el addon conozca sus recetas |
 | `/mw storage Name` | quién se lleva lo que no cabe en otro sitio. Sin ajuste es el personaje con más huecos libres en las bolsas, `off` lo desactiva. Lo que tampoco cabe allí se aconseja dejarlo en el correo. Cuando haya abierto su banco una vez, un interruptor arriba en la vista de pilas (desactivado por defecto) lo tiene en cuenta y muestra qué mover allí desde los buzones demasiado llenos |
 | `/mw chat` | muestra el correo en el chat |
