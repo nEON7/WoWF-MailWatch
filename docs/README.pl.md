@@ -23,6 +23,7 @@ Addon tylko czyta i doradza. Niczego sam nie wysyła ani nie odbiera.
 | `/mw` | otwiera lub zamyka okno poczty |
 | `/mw stacks` | pokazuje, które stosy warto połączyć |
 | `/mw chat` | wypisuje pocztę na czacie |
+| `/mw lang cz` | język okna: `en`, `cz`, `sk` lub `pl` |
 | `/mw days 10` | ostrzega 10 dni wcześniej |
 | `/mw forget Name` | zapomina postać |
 | `/mw help` | pomoc |
@@ -102,4 +103,4 @@ Pytanie, błąd lub pomysł? Napisz do mnie albo zgłoś to na [GitHubie](https:
 
 ## Licencja
 
-Za darmo na licencji [MIT](../LICENSE). Możesz używać addonu, zmieniać go i udostępniać dalej, zachowując informację o autorze i źródle: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.
+Za darmo na licencji [MIT](../LICENSE). Możesz używać addonu, zmieniać go i udostępniać dalej, zachowując informację o autorze i źródle: **nEON7**, https://github.com/nEON7/WoWF-MailWatch. Dołączona czcionka Carlito jest na licencji SIL Open Font License 1.1.

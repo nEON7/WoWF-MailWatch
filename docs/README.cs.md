@@ -23,6 +23,7 @@ Addon jen čte a radí. Nic sám neposílá ani nevybírá.
 | `/mw` | otevře nebo zavře okno s poštou |
 | `/mw stacks` | co se vyplatí spojit do stacků |
 | `/mw chat` | vypíše poštu do chatu |
+| `/mw lang cz` | jazyk okna: `en`, `cz`, `sk` nebo `pl` |
 | `/mw days 10` | varuje 10 dní dopředu |
 | `/mw forget Jmeno` | zapomene postavu |
 | `/mw help` | nápověda |
@@ -102,4 +103,4 @@ Dotaz, chyba nebo návrh? Napiš mi, nebo to nahlas na [GitHubu](https://github.
 
 ## Licence
 
-Zdarma pod licencí [MIT](../LICENSE). Addon můžeš používat, upravovat i šířit dál, jen u něj zachovej uvedení autora a zdroje: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.
+Zdarma pod licencí [MIT](../LICENSE). Addon můžeš používat, upravovat i šířit dál, jen u něj zachovej uvedení autora a zdroje: **nEON7**, https://github.com/nEON7/WoWF-MailWatch. Přiložené písmo Carlito má licenci SIL Open Font License 1.1.

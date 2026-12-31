@@ -23,6 +23,7 @@ El addon solo lee y aconseja. Nunca envía ni recoge nada por su cuenta.
 | `/mw` | abre o cierra la ventana del correo |
 | `/mw stacks` | muestra qué montones conviene juntar |
 | `/mw chat` | muestra el correo en el chat |
+| `/mw lang cz` | idioma de la ventana: `en`, `cz`, `sk` o `pl` |
 | `/mw days 10` | avisa con 10 días de antelación |
 | `/mw forget Name` | olvida un personaje |
 | `/mw help` | ayuda |
@@ -102,4 +103,4 @@ ren "LICENCE2\SavedVariables_backup" SavedVariables
 
 ## Licencia
 
-Gratis bajo la licencia [MIT](../LICENSE). Puedes usar, modificar y compartir el addon, siempre que mantengas la mención del autor y la fuente: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.
+Gratis bajo la licencia [MIT](../LICENSE). Puedes usar, modificar y compartir el addon, siempre que mantengas la mención del autor y la fuente: **nEON7**, https://github.com/nEON7/WoWF-MailWatch. La fuente incluida, Carlito, usa la SIL Open Font License 1.1.

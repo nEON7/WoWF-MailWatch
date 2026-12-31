@@ -2,6 +2,8 @@
 -- warns on login before any of it expires. Also remembers bags and bank and
 -- suggests which partial stacks are worth merging, and on which character.
 
+local _, ns = ...
+
 local DAY = 86400
 local MAIL_DAYS = 30          -- normal mail lifetime
 local COD_DAYS = 3            -- COD mail lifetime
@@ -18,15 +20,27 @@ local SURNAME_SEP = Constants and Constants.CharacterNameSeparatorConsts
 local me, realm, myKey
 local outgoing                -- mail being sent, committed on MAIL_SEND_SUCCESS
 
-local function say(msg) DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. msg) end
-
 local function db()
   MailWatchDB = MailWatchDB or {}
   MailWatchDB.warnDays = MailWatchDB.warnDays or 7
   MailWatchDB.login = MailWatchDB.login or "always"   -- "always", "expiring" or "never"
+  MailWatchDB.lang = MailWatchDB.lang or "EN"         -- see Locale.lua
   MailWatchDB.chars = MailWatchDB.chars or {}
   MailWatchDB.items = MailWatchDB.items or {}         -- itemID -> { link, max stack }
   return MailWatchDB
+end
+
+-- text in the chosen language, optionally filled in like format()
+local function L(text, ...)
+  local t = ns.TEXT[db().lang]
+  text = t and t[text] or text
+  if select("#", ...) > 0 then return format(text, ...) end
+  return text
+end
+
+local function say(msg)
+  if db().lang ~= "EN" then msg = ns.plain(msg) end
+  DEFAULT_CHAT_FRAME:AddMessage(PREFIX .. msg)
 end
 
 -- "Name" or "Name-Realm" -> "name-realm" (realm without spaces)
@@ -217,9 +231,9 @@ end
 local function contents(m)
   local parts = {}
   for i = 1, math.min(#m.items, 3) do parts[#parts + 1] = m.items[i] end
-  if #m.items > 3 then parts[#parts + 1] = "+" .. (#m.items - 3) .. " more" end
+  if #m.items > 3 then parts[#parts + 1] = L("+%d more", #m.items - 3) end
   if (m.money or 0) > 0 then parts[#parts + 1] = coinText(m.money) end
-  if (m.cod or 0) > 0 then parts[#parts + 1] = "COD " .. coinText(m.cod) end
+  if (m.cod or 0) > 0 then parts[#parts + 1] = L("COD") .. " " .. coinText(m.cod) end
   return table.concat(parts, " ")
 end
 
@@ -230,10 +244,10 @@ local function line(e, now)
     or left < db().warnDays * DAY and "ffffd100"
     or "ff40ff40"
   local note = ""
-  if e.state == "back" then note = " |cffaaaaaa(returned to sender)|r"
-  elseif e.state == "gone" then note = " |cffaaaaaa(probably deleted)|r"
-  elseif e.m.returned then note = " |cffff4040(returned mail - deleted when it expires!)|r" end
-  if e.pending then note = note .. " |cffaaaaaa(sent, mailbox not opened yet)|r" end
+  if e.state == "back" then note = " |cffaaaaaa" .. L("(returned to sender)") .. "|r"
+  elseif e.state == "gone" then note = " |cffaaaaaa" .. L("(probably deleted)") .. "|r"
+  elseif e.m.returned then note = " |cffff4040" .. L("(returned mail - deleted when it expires!)") .. "|r" end
+  if e.pending then note = note .. " |cffaaaaaa" .. L("(sent, mailbox not opened yet)") .. "|r" end
   local when = e.state == "gone" and "--" or fmtLeft(left)
   return format("|c%s%s|r %s: %s%s", color, when, e.where, contents(e.m), note)
 end
@@ -248,11 +262,11 @@ local function buildLines(warnOnly)
     end
   end
   if not warnOnly then
-    if #out == 0 then out[1] = { text = "No tracked mail. Open the mailbox on each character once." } end
+    if #out == 0 then out[1] = { text = L("No tracked mail. Open the mailbox on each character once.") } end
     for _, c in pairs(db().chars) do
       if c.total and c.shown and c.total > c.shown then
-        out[#out + 1] = { text = "|cffff4040" .. c.name .. "'s inbox has " .. c.total .. " mails, only "
-          .. c.shown .. " are visible - empty it!|r" }
+        out[#out + 1] = { text = "|cffff4040"
+          .. L("%s's inbox has %d mails, only %d are visible - empty it!", c.name, c.total, c.shown) .. "|r" }
       end
     end
   end
@@ -346,21 +360,21 @@ end
 local function mergeText(g)
   local movers = 0
   for _, o in ipairs(g.owners) do if o ~= g.target and o.stacks > 0 then movers = movers + 1 end end
-  local t = format("%s %d in %d partial stacks, saves %d |cffaaaaaa->|r %s", g.link, g.partial, g.stacks, g.saves,
-    movers > 0 and ("|cff66bbff" .. g.target.name .. "|r") or ("|cffaaaaaamerge on|r " .. g.target.name))
-  if g.send then t = t .. format(" |cff40ff40(send %d from your bags)|r", g.send) end
+  local t = L("%s %d in %d partial stacks, saves %d", g.link, g.partial, g.stacks, g.saves) .. " |cffaaaaaa->|r "
+    .. (movers > 0 and ("|cff66bbff" .. g.target.name .. "|r") or ("|cffaaaaaa" .. L("merge on") .. "|r " .. g.target.name))
+  if g.send then t = t .. " |cff40ff40" .. L("(send %d from your bags)", g.send) .. "|r" end
   return t
 end
 
 local function buildStackLines()
   local out = {}
   for _, g in ipairs(findMerges()) do out[#out + 1] = { text = mergeText(g), entry = { merge = g } } end
-  if #out == 0 then out[1] = { text = "Nothing to merge." } end
+  if #out == 0 then out[1] = { text = L("Nothing to merge.") } end
   local missing = {}
   for _, c in pairs(db().chars) do if not c.bags then missing[#missing + 1] = c.name end end
   if #missing > 0 then
     table.sort(missing)
-    out[#out + 1] = { text = "|cffaaaaaaBags not seen yet (log in once): " .. table.concat(missing, ", ") .. "|r" }
+    out[#out + 1] = { text = "|cffaaaaaa" .. L("Bags not seen yet (log in once): ") .. table.concat(missing, ", ") .. "|r" }
   end
   return out
 end
@@ -369,29 +383,79 @@ local function printChat()
   for _, l in ipairs(buildLines(false)) do say(l.text) end
 end
 
-local WIDTH, PAD = 440, 12
+local WIDTH, PAD = 480, 12
 local MIN_HEIGHT = 130
 local TOP, BOTTOM = 36, PAD + 28          -- space above and below the list
 local SIDES = PAD + 32                    -- left margin + scroll bar
-local LOGIN_CHOICES = { { "always", "Always" }, { "expiring", "Expiring only" }, { "never", "Never" } }
 local win
 local showWindow
 local view = "all"                        -- "all" mail, "warn" = expiring mail, "stacks"
 
+-- Czech, Slovak and Polish letters are missing in the game's fonts on some clients,
+-- so those languages use the font that comes with the addon.
+local fonts = {}
+local function setFont(fontString, base, bigger)
+  if db().lang == "EN" then return fontString:SetFontObject(base) end
+  if not fonts[base] then
+    local font = CreateFont("MailWatch" .. base)
+    font:CopyFontObject(base)
+    local _, size, flags = font:GetFont()
+    font:SetFont(ns.FONT, (size or 12) + (bigger or 1), flags or "")
+    fonts[base] = font
+  end
+  fontString:SetFontObject(fonts[base])
+end
+
+-- own tooltip, so that its font can be changed without touching the game's one
+local tip
+local function openTip(owner, anchor)
+  tip = tip or CreateFrame("GameTooltip", "MailWatchTooltip", UIParent, "GameTooltipTemplate")
+  tip:SetOwner(owner, anchor)
+end
+local function showTip()
+  for i = 1, tip:NumLines() do
+    local base = i == 1 and "GameTooltipHeaderText" or "GameTooltipText"
+    for _, side in ipairs({ "Left", "Right" }) do
+      local text = _G["MailWatchTooltipText" .. side .. i]
+      if text then
+        local r, g, b = text:GetTextColor()
+        setFont(text, base)
+        text:SetTextColor(r, g, b)
+      end
+    end
+  end
+  tip:Show()
+end
+local function hideTip() if tip then tip:Hide() end end
+
+local function loginChoices()
+  return { { "always", L("Always") }, { "expiring", L("Expiring only") }, { "never", L("Never") } }
+end
+
+local function langChoices()
+  local out = {}
+  for _, code in ipairs(ns.LANGS) do out[#out + 1] = { code, code } end
+  return out
+end
+
+local function dayText(n)
+  if n == 3 then return L("3 days") end     -- has its own plural in Czech and Slovak
+  return L("%d days", n)
+end
+
 local function dayChoices()
   local out, cur, found = {}, db().warnDays, false
   for _, n in ipairs({ 3, 7, 14, 30 }) do
-    out[#out + 1] = { n, n .. " days" }
+    out[#out + 1] = { n, dayText(n) }
     found = found or n == cur
   end
-  if not found then out[#out + 1] = { cur, cur .. " days" } end   -- set by /mw days N
+  if not found then out[#out + 1] = { cur, dayText(cur) } end   -- set by /mw days N
   return out
 end
 
 -- label + dropdown for one saved setting; choices() returns { { value, text }, ... }
-local function addDropdown(label, width, key, choices)
+local function addDropdown(width, key, choices)
   local text = win:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  text:SetText(label)
   local d = CreateFrame("DropdownButton", nil, win, "WowStyle1DropdownTemplate")
   d:SetWidth(width)
   d:SetPoint("LEFT", text, "RIGHT", 6, 0)
@@ -410,28 +474,28 @@ end
 local function rowTooltip(row)
   local e = row.entry
   if not e then return end
-  GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+  openTip(row, "ANCHOR_RIGHT")
   if e.merge then
     local g = e.merge
-    GameTooltip:AddLine(g.link)
-    GameTooltip:AddLine(format("%d in total, stacks to %d", g.total, g.max), 0.7, 0.7, 0.7)
+    tip:AddLine(g.link)
+    tip:AddLine(L("%d in total, stacks to %d", g.total, g.max), 0.7, 0.7, 0.7)
     for _, o in ipairs(g.owners) do
       local parts = {}
       for _, place in ipairs(PLACES) do
-        if #o[place] > 0 then parts[#parts + 1] = place .. " " .. table.concat(o[place], "+") end
+        if #o[place] > 0 then parts[#parts + 1] = L(place) .. " " .. table.concat(o[place], "+") end
       end
-      GameTooltip:AddDoubleLine(o.name .. (o == g.target and " (collect here)" or ""), table.concat(parts, ", "),
+      tip:AddDoubleLine(o.name .. (o == g.target and " " .. L("(collect here)") or ""), table.concat(parts, ", "),
         o == g.target and 0.4 or 1, o == g.target and 0.73 or 1, 1, 1, 1, 1)
     end
-    GameTooltip:Show()
+    showTip()
     return
   end
-  GameTooltip:AddLine(e.where)
-  GameTooltip:AddLine("From: " .. (e.m.sender or "?"), 0.7, 0.7, 0.7)
-  for _, item in ipairs(e.m.items) do GameTooltip:AddLine(item) end
-  if (e.m.money or 0) > 0 then GameTooltip:AddLine(coinText(e.m.money), 1, 1, 1) end
-  if (e.m.cod or 0) > 0 then GameTooltip:AddLine("COD " .. coinText(e.m.cod), 1, 1, 1) end
-  GameTooltip:Show()
+  tip:AddLine(e.where)
+  tip:AddLine(L("From: ") .. (e.m.sender or "?"), 0.7, 0.7, 0.7)
+  for _, item in ipairs(e.m.items) do tip:AddLine(item) end
+  if (e.m.money or 0) > 0 then tip:AddLine(coinText(e.m.money), 1, 1, 1) end
+  if (e.m.cod or 0) > 0 then tip:AddLine(L("COD") .. " " .. coinText(e.m.cod), 1, 1, 1) end
+  showTip()
 end
 
 -- Fit the rows to the window width. Until the player resizes the window, its
@@ -502,12 +566,12 @@ local function addResizeGrip()
     layout()
   end)
   grip:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:SetText("Drag to resize")
-    GameTooltip:AddLine("Right-click: automatic size", 1, 1, 1)
-    GameTooltip:Show()
+    openTip(self, "ANCHOR_TOP")
+    tip:AddLine(L("Drag to resize"))
+    tip:AddLine(L("Right-click: automatic size"), 1, 1, 1)
+    showTip()
   end)
-  grip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  grip:SetScript("OnLeave", hideTip)
   win:SetScript("OnSizeChanged", function() if win.sizing then layout() end end)
 end
 
@@ -515,7 +579,7 @@ local function createWindow()
   win = CreateFrame("Frame", "MailWatchFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
   win:Hide()
   local size = db().size
-  win:SetSize(size and size[1] or WIDTH, size and size[2] or MIN_HEIGHT)
+  win:SetSize(math.max(size and size[1] or 0, WIDTH), size and size[2] or MIN_HEIGHT)
   win:SetFrameStrata("HIGH")
   win:SetClampedToScreen(true)
   local pos = db().pos
@@ -559,11 +623,14 @@ local function createWindow()
   win.scroll:SetScrollChild(win.content)
   win.rows = {}
 
-  local loginLabel, loginDrop = addDropdown("Open at login", 130, "login", function() return LOGIN_CHOICES end)
-  loginLabel:SetPoint("BOTTOMLEFT", PAD, PAD + 5)
-  local daysLabel, daysDrop = addDropdown("Warn before", 95, "warnDays", dayChoices)
-  daysLabel:SetPoint("LEFT", loginDrop, "RIGHT", 12, 0)
-  win.daysDrop = daysDrop
+  win.loginLabel, win.loginDrop = addDropdown(130, "login", loginChoices)
+  win.loginLabel:SetPoint("BOTTOMLEFT", PAD, PAD + 5)
+  win.daysLabel, win.daysDrop = addDropdown(95, "warnDays", dayChoices)
+  win.daysLabel:SetPoint("LEFT", win.loginDrop, "RIGHT", 12, 0)
+  local _, langDrop = addDropdown(62, "lang", langChoices)
+  langDrop:ClearAllPoints()
+  langDrop:SetPoint("RIGHT", win.toggle, "LEFT", -6, 0)
+  win.langDrop = langDrop
   addResizeGrip()
 end
 
@@ -573,13 +640,27 @@ local function getRow(i)
     row = CreateFrame("Frame", nil, win.content)
     row:EnableMouse(true)
     row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    setFont(row.text, "GameFontHighlight")
     row.text:SetPoint("TOPLEFT")
     row.text:SetJustifyH("LEFT")
     row:SetScript("OnEnter", rowTooltip)
-    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    row:SetScript("OnLeave", hideTip)
     win.rows[i] = row
   end
   return row
+end
+
+-- labels, dropdowns and fonts after the language has changed
+local function applyLanguage()
+  win.lang = db().lang
+  setFont(win.title, "GameFontNormal")
+  setFont(win.loginLabel, "GameFontNormalSmall", 2)
+  setFont(win.daysLabel, "GameFontNormalSmall", 2)
+  win.loginLabel:SetText(L("Open at login"))
+  win.daysLabel:SetText(L("Warn before"))
+  win.loginDrop:GenerateMenu()
+  win.daysDrop:GenerateMenu()
+  for _, row in ipairs(win.rows) do setFont(row.text, "GameFontHighlight") end
 end
 
 -- keepOpen: do not close when no mail is expiring (the settings were just changed)
@@ -588,18 +669,22 @@ function showWindow(newView, keepOpen)
   local warnOnly = view == "warn"
   local lines = view == "stacks" and buildStackLines() or buildLines(warnOnly)
   if warnOnly and #lines == 0 and keepOpen then
-    lines[1] = { text = "Nothing is expiring soon." }
+    lines[1] = { text = L("Nothing is expiring soon.") }
   end
   if #lines == 0 then
     if win then win:Hide() end
     return
   end
   if not win then createWindow() end
-  if not keepOpen then win.daysDrop:GenerateMenu() end   -- /mw days may have changed it
-  win.title:SetText(view == "stacks" and "MailWatch - stacks worth merging"
-    or warnOnly and ("MailWatch - mail expiring within " .. db().warnDays .. " days")
-    or "MailWatch - all tracked mail")
-  win.toggle:SetText(view == "stacks" and "Mail" or "Stacks")
+  if win.lang ~= db().lang then applyLanguage() end
+  if not keepOpen then     -- /mw days or /mw lang may have changed them
+    win.daysDrop:GenerateMenu()
+    win.langDrop:GenerateMenu()
+  end
+  win.title:SetText(view == "stacks" and L("MailWatch - stacks worth merging")
+    or warnOnly and L("MailWatch - mail expiring within %d days", db().warnDays)
+    or L("MailWatch - all tracked mail"))
+  win.toggle:SetText(view == "stacks" and L("Mail") or L("Stacks"))
   win:Show()
   for i, l in ipairs(lines) do
     local row = getRow(i)
@@ -675,14 +760,23 @@ SlashCmdList.MAILWATCH = function(msg)
   local cmd, arg = strsplit(" ", (msg or ""):lower(), 2)
   if cmd == "days" and tonumber(arg) then
     db().warnDays = tonumber(arg)
-    say("login warning set to " .. arg .. " days.")
+    say(L("login warning set to %d days.", db().warnDays))
     refreshWindow()
+  elseif cmd == "lang" then
+    local code = (arg or ""):upper()
+    if code == "CS" then code = "CZ" end
+    if code == "EN" or ns.TEXT[code] then
+      db().lang = code
+      refreshWindow()
+    else
+      say("/mw lang " .. table.concat(ns.LANGS, " | "):lower())
+    end
   elseif cmd == "forget" and arg then
     local key = keyFromName(arg)
-    if db().chars[key] then db().chars[key] = nil; say("forgot " .. arg .. ".")
-    else say("unknown character " .. arg .. ".") end
+    if db().chars[key] then db().chars[key] = nil; say(L("forgot %s.", arg))
+    else say(L("unknown character %s.", arg)) end
   elseif cmd == "help" then
-    say("/mw - open/close the window | /mw stacks - what to merge | /mw chat - list in chat | /mw days N - warn N days ahead | /mw forget Name[-Realm] - drop a character")
+    say("/mw - open/close the window | /mw stacks - what to merge | /mw chat - list in chat | /mw days N - warn N days ahead | /mw lang cz - language (en, cz, sk, pl) | /mw forget Name[-Realm] - drop a character")
   elseif cmd == "chat" then
     printChat()
   elseif cmd == "stacks" or cmd == "stack" then

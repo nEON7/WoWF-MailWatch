@@ -23,6 +23,7 @@ Das Addon liest und berät nur. Es verschickt oder entnimmt nie etwas von selbst
 | `/mw` | öffnet oder schließt das Postfenster |
 | `/mw stacks` | zeigt, welche Stapel sich zusammenlegen lassen |
 | `/mw chat` | listet die Post im Chat auf |
+| `/mw lang cz` | Sprache des Fensters: `en`, `cz`, `sk` oder `pl` |
 | `/mw days 10` | warnt 10 Tage im Voraus |
 | `/mw forget Name` | vergisst einen Charakter |
 | `/mw help` | Hilfe |
@@ -102,4 +103,4 @@ Fragen, Fehler oder Ideen? Schreib mir oder eröffne ein Issue auf [GitHub](http
 
 ## Lizenz
 
-Kostenlos unter der [MIT](../LICENSE)-Lizenz. Du darfst das Addon nutzen, ändern und weitergeben, solange die Angabe von Autor und Quelle erhalten bleibt: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.
+Kostenlos unter der [MIT](../LICENSE)-Lizenz. Du darfst das Addon nutzen, ändern und weitergeben, solange die Angabe von Autor und Quelle erhalten bleibt: **nEON7**, https://github.com/nEON7/WoWF-MailWatch. Die mitgelieferte Schrift Carlito steht unter der SIL Open Font License 1.1.

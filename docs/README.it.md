@@ -23,6 +23,7 @@ L'addon legge e consiglia soltanto. Non invia né ritira mai nulla da solo.
 | `/mw` | apre o chiude la finestra della posta |
 | `/mw stacks` | mostra quali pile conviene unire |
 | `/mw chat` | elenca la posta in chat |
+| `/mw lang cz` | lingua della finestra: `en`, `cz`, `sk` o `pl` |
 | `/mw days 10` | avvisa con 10 giorni di anticipo |
 | `/mw forget Name` | dimentica un personaggio |
 | `/mw help` | aiuto |
@@ -102,4 +103,4 @@ Domande, errori o idee? Scrivimi oppure apri una segnalazione su [GitHub](https:
 
 ## Licenza
 
-Gratuito con licenza [MIT](../LICENSE). Puoi usare, modificare e condividere l'addon, purché mantenga l'indicazione dell'autore e della fonte: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.
+Gratuito con licenza [MIT](../LICENSE). Puoi usare, modificare e condividere l'addon, purché mantenga l'indicazione dell'autore e della fonte: **nEON7**, https://github.com/nEON7/WoWF-MailWatch. Il font incluso, Carlito, è sotto SIL Open Font License 1.1.

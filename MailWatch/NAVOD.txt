@@ -4,10 +4,10 @@ MailWatch - hlídání vypršení pošty napříč postavami
 INSTALACE
 1. Složku MailWatch zkopíruj do:
    World of Warcraft\<verze hry>\Interface\AddOns\MailWatch
-   (uvnitř musí být přímo MailWatch.toc a MailWatch.lua)
+   (uvnitř musí být přímo MailWatch.toc, MailWatch.lua, Locale.lua a font)
 2. Ve hře zjisti číslo verze rozhraní:
    /run print((select(4, GetBuildInfo())))
-   Pokud se liší od 11507, přepiš ho v MailWatch.toc na řádku "## Interface:",
+   Pokud se liší od 16001 (WoW Forever), přepiš ho v MailWatch.toc na řádku "## Interface:",
    nebo v seznamu addonů zaškrtni "Load out of date AddOns".
 3. Na KAŽDÉ postavě se jednou přihlas a otevři poštovní schránku.
    Addon pak ví, co kde leží. Poštu poslanou vlastní postavě si pamatuje hned
@@ -23,9 +23,17 @@ POUŽITÍ
 - Výška okna se řídí obsahem. Tažením za pravý dolní roh nastavíš vlastní velikost,
   pravé tlačítko na rohu vrátí automatickou.
 - Okno jde přetáhnout myší a zavřít Escapem; najetí na řádek ukáže celý obsah.
+- /mw lang cz       jazyk okna: en, cz, sk nebo pl (nebo nabídka nahoře v okně)
 - /mw days 10       varovat 10 dní dopředu
 - /mw forget Jmeno  zapomene postavu (např. smazanou), u jiného realmu Jmeno-Realm
 - Sleduje jen poštu s předměty, penězi nebo dobírkou (COD).
+
+JAZYK (od verze 1.7)
+- Nabídka EN/CZ/SK/PL je nahoře v okně vedle tlačítka "Stacky". Výchozí je angličtina.
+- Názvy předmětů zůstávají v jazyce hry. V chatu jsou texty bez diakritiky.
+- Písmo Carlito je přiložené, protože herní font nemusí umět všechny háčky
+  (licence SIL Open Font License 1.1, http://scripts.sil.org/OFL).
+- Texty níže jsou uvedené podle anglického okna.
 
 SPOJOVÁNÍ STACKŮ (od verze 1.6)
 - Addon si pamatuje i tašky (samy, při každé změně) a banku (když ji otevřeš).

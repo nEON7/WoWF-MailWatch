@@ -23,6 +23,7 @@ The addon only reads and advises. It never sends or collects anything by itself.
 | `/mw` | opens or closes the mail window |
 | `/mw stacks` | shows which stacks are worth merging |
 | `/mw chat` | lists the mail in chat |
+| `/mw lang cz` | window language: `en`, `cz`, `sk` or `pl` |
 | `/mw days 10` | warns 10 days ahead |
 | `/mw forget Name` | forgets a character |
 | `/mw help` | help |
@@ -102,4 +103,4 @@ Questions, bugs or ideas? Write to me, or open an issue on [GitHub](https://gith
 
 ## License
 
-Free under the [MIT](LICENSE) license. You may use, modify and share the addon, as long as you keep the credit to the author and source: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.
+Free under the [MIT](LICENSE) license. You may use, modify and share the addon, as long as you keep the credit to the author and source: **nEON7**, https://github.com/nEON7/WoWF-MailWatch. The bundled font Carlito is under the SIL Open Font License 1.1.
