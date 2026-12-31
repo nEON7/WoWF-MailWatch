@@ -8,17 +8,12 @@ local _, ns = ...
 
 -- Carlito, SIL Open Font License 1.1, (c) tyPoland Lukasz Dziedzic
 ns.FONT = "Interface\\AddOns\\MailWatch\\Carlito-Regular.ttf"
-ns.LANGS = { "EN", "CZ", "SK", "PL", "DE", "ES", "FR", "IT", "PT" }
+ns.LANGS = { "EN", "CZ", "SK", "PL", "DE", "ES", "FR", "IT", "PT", "RU", "KR", "CN", "TW" }
 ns.OWN_FONT = { CZ = true, SK = true, PL = true }     -- the others have all letters in the game's font
 
 local locale = GetLocale()
-ns.DEFAULT = ({ deDE = "DE", esES = "ES", esMX = "ES", frFR = "FR", itIT = "IT", ptBR = "PT", ptPT = "PT" })[locale] or "EN"
--- Only offered in a game of that language, whose fonts surely have the letters.
-local native = ({ ruRU = "RU", koKR = "KR", zhCN = "CN", zhTW = "TW" })[locale]
-if native then
-  ns.DEFAULT = native
-  ns.LANGS[#ns.LANGS + 1] = native
-end
+ns.DEFAULT = ({ deDE = "DE", esES = "ES", esMX = "ES", frFR = "FR", itIT = "IT", ptBR = "PT", ptPT = "PT",
+  ruRU = "RU", koKR = "KR", zhCN = "CN", zhTW = "TW" })[locale] or "EN"
 ns.HAS = {}
 for _, code in ipairs(ns.LANGS) do ns.HAS[code] = true end
 

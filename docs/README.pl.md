@@ -23,7 +23,7 @@ Addon tylko czyta i doradza. Niczego sam nie wysyła ani nie odbiera.
 | `/mw` | otwiera lub zamyka okno poczty |
 | `/mw stacks` | pokazuje, które stosy warto połączyć |
 | `/mw chat` | wypisuje pocztę na czacie |
-| `/mw lang cz` | język okna: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it` lub `pt`; w kliencie rosyjskim, koreańskim i chińskim także `ru`, `kr`, `cn`, `tw` |
+| `/mw lang cz` | język okna: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` lub `tw` |
 | `/mw days 10` | ostrzega 10 dni wcześniej |
 | `/mw forget Name` | zapomina postać |
 | `/mw help` | pomoc |

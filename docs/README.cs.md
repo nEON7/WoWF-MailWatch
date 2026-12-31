@@ -23,7 +23,7 @@ Addon jen čte a radí. Nic sám neposílá ani nevybírá.
 | `/mw` | otevře nebo zavře okno s poštou |
 | `/mw stacks` | co se vyplatí spojit do stacků |
 | `/mw chat` | vypíše poštu do chatu |
-| `/mw lang cz` | jazyk okna: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it` nebo `pt`; v ruském, korejském a čínském klientu i `ru`, `kr`, `cn`, `tw` |
+| `/mw lang cz` | jazyk okna: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` nebo `tw` |
 | `/mw days 10` | varuje 10 dní dopředu |
 | `/mw forget Jmeno` | zapomene postavu |
 | `/mw help` | nápověda |

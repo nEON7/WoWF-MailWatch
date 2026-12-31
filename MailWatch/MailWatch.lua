@@ -765,13 +765,6 @@ SlashCmdList.MAILWATCH = function(msg)
   elseif cmd == "lang" then
     local code = (arg or ""):upper()
     if code == "CS" then code = "CZ" end
-    if code == "ALL" then      -- until /reload: also languages this client may lack the letters for
-      for _, c in ipairs({ "RU", "KR", "CN", "TW" }) do
-        if not ns.HAS[c] then ns.HAS[c] = true; ns.LANGS[#ns.LANGS + 1] = c end
-      end
-      showWindow("all")
-      return
-    end
     if ns.HAS[code] then
       db().lang = code
       refreshWindow()

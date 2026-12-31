@@ -23,7 +23,7 @@ POUŽITÍ
 - Výška okna se řídí obsahem. Tažením za pravý dolní roh nastavíš vlastní velikost,
   pravé tlačítko na rohu vrátí automatickou.
 - Okno jde přetáhnout myší a zavřít Escapem; najetí na řádek ukáže celý obsah.
-- /mw lang cz       jazyk okna: en, cz, sk, pl, de, es, fr, it, pt (nebo nabídka nahoře v okně)
+- /mw lang cz       jazyk okna: en, cz, sk, pl, de, es, fr, it, pt, ru, kr, cn, tw (nebo nabídka nahoře v okně)
 - /mw days 10       varovat 10 dní dopředu
 - /mw forget Jmeno  zapomene postavu (např. smazanou), u jiného realmu Jmeno-Realm
 - Sleduje jen poštu s předměty, penězi nebo dobírkou (COD).
