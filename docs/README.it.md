@@ -64,9 +64,9 @@ Collegare solo il file `MailWatch.lua` non basta. Durante il salvataggio WoW lo 
    ```
    PROPOJIT_LICENCE.bat "D:\Games\World of Warcraft"
    ```
-3. Lo script fa le domande in ceco. Inserisci in questo ordine: il numero della versione del gioco, il numero della licenza principale e `A` per confermare (`N` annulla).
+3. Inserisci il numero della versione del gioco, poi quello della licenza principale e conferma con `Y` (`N` annulla). Lo script fa le domande in inglese.
 
-Lo script installa l'addon e collega alla licenza principale **tutte le altre** nella cartella. Non cancella i loro dati originali, li rinomina soltanto in `SavedVariables_zaloha` («zaloha» significa backup). Le impostazioni degli addon che mancano nella licenza principale vi vengono copiate. Le licenze già collegate vengono saltate, quindi dopo averne aggiunta un'altra basta riavviarlo e scegliere la stessa principale.
+Lo script installa l'addon e collega alla licenza principale **tutte le altre** nella cartella. Non cancella i loro dati originali, li rinomina soltanto in `SavedVariables_backup`. Le impostazioni degli addon che mancano nella licenza principale vi vengono copiate. Le licenze già collegate vengono saltate, quindi dopo averne aggiunta un'altra basta riavviarlo e scegliere la stessa principale.
 
 ### Manualmente
 
@@ -74,7 +74,7 @@ Se vuoi collegare solo alcune licenze. WoW deve essere chiuso e i comandi vanno 
 
 ```bat
 cd /d "C:\Path\World of Warcraft\_forever_\WTF\Account"
-ren "LICENCE2\SavedVariables" SavedVariables_zaloha
+ren "LICENCE2\SavedVariables" SavedVariables_backup
 mklink /J "LICENCE2\SavedVariables" "%CD%\LICENCE1\SavedVariables"
 ```
 
@@ -84,7 +84,7 @@ Verifica: `dir /AL "LICENCE2"` deve mostrare `<JUNCTION>` accanto a `SavedVariab
 
 ```bat
 rmdir "LICENCE2\SavedVariables"
-ren "LICENCE2\SavedVariables_zaloha" SavedVariables
+ren "LICENCE2\SavedVariables_backup" SavedVariables
 ```
 
 > **Attenzione:** rimuovi il collegamento solo con `rmdir` **senza** `/S`. Un'eliminazione ricorsiva potrebbe cancellare i dati della licenza principale.

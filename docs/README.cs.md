@@ -64,9 +64,9 @@ Propojit jen soubor `MailWatch.lua` nestačí. WoW ho při ukládání nahradí 
    ```
    PROPOJIT_LICENCE.bat "D:\Hry\World of Warcraft"
    ```
-3. Vyber verzi hry a hlavní licenci a potvrď `A`.
+3. Zadej číslo verze hry, potom číslo hlavní licence a potvrď `Y` (`N` zruší). Skript se ptá anglicky.
 
-Skript nainstaluje addon a na hlavní licenci napojí **všechny ostatní** ve složce. Jejich původní data nemaže, jen je přejmenuje na `SavedVariables_zaloha`. Nastavení addonů, která hlavní licenci chybí, do ní zkopíruje. Už propojené licence přeskočí, takže ho po přidání další licence stačí spustit znovu a zvolit stejnou hlavní.
+Skript nainstaluje addon a na hlavní licenci napojí **všechny ostatní** ve složce. Jejich původní data nemaže, jen je přejmenuje na `SavedVariables_backup`. Nastavení addonů, která hlavní licenci chybí, do ní zkopíruje. Už propojené licence přeskočí, takže ho po přidání další licence stačí spustit znovu a zvolit stejnou hlavní.
 
 ### Ručně
 
@@ -74,7 +74,7 @@ Když chceš propojit jen některé licence. WoW musí být zavřený, příkazy
 
 ```bat
 cd /d "C:\Cesta\World of Warcraft\_forever_\WTF\Account"
-ren "LICENCE2\SavedVariables" SavedVariables_zaloha
+ren "LICENCE2\SavedVariables" SavedVariables_backup
 mklink /J "LICENCE2\SavedVariables" "%CD%\LICENCE1\SavedVariables"
 ```
 
@@ -84,7 +84,7 @@ Kontrola: `dir /AL "LICENCE2"` má u `SavedVariables` ukázat `<JUNCTION>`.
 
 ```bat
 rmdir "LICENCE2\SavedVariables"
-ren "LICENCE2\SavedVariables_zaloha" SavedVariables
+ren "LICENCE2\SavedVariables_backup" SavedVariables
 ```
 
 > **Pozor:** odkaz odstraňuj jen přes `rmdir` **bez** `/S`. Rekurzivní mazání by mohlo smazat data hlavní licence.

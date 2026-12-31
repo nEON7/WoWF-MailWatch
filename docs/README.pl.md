@@ -64,9 +64,9 @@ Połączenie samego pliku `MailWatch.lua` nie wystarczy. WoW przy zapisie zastę
    ```
    PROPOJIT_LICENCE.bat "D:\Games\World of Warcraft"
    ```
-3. Skrypt pyta po czesku. Podaj kolejno: numer wersji gry, numer głównej licencji i `A`, aby potwierdzić (`N` anuluje).
+3. Podaj numer wersji gry, potem numer głównej licencji i potwierdź `Y` (`N` anuluje). Skrypt pyta po angielsku.
 
-Skrypt instaluje addon i podłącza do głównej licencji **wszystkie pozostałe** w folderze. Nie usuwa ich oryginalnych danych, tylko zmienia nazwę na `SavedVariables_zaloha` („zaloha” to kopia zapasowa). Ustawienia addonów, których brakuje w głównej licencji, zostaną do niej skopiowane. Licencje już połączone są pomijane, więc po dodaniu kolejnej wystarczy uruchomić go ponownie i wybrać tę samą główną.
+Skrypt instaluje addon i podłącza do głównej licencji **wszystkie pozostałe** w folderze. Nie usuwa ich oryginalnych danych, tylko zmienia nazwę na `SavedVariables_backup`. Ustawienia addonów, których brakuje w głównej licencji, zostaną do niej skopiowane. Licencje już połączone są pomijane, więc po dodaniu kolejnej wystarczy uruchomić go ponownie i wybrać tę samą główną.
 
 ### Ręcznie
 
@@ -74,7 +74,7 @@ Gdy chcesz połączyć tylko niektóre licencje. WoW musi być zamknięty, a kom
 
 ```bat
 cd /d "C:\Path\World of Warcraft\_forever_\WTF\Account"
-ren "LICENCE2\SavedVariables" SavedVariables_zaloha
+ren "LICENCE2\SavedVariables" SavedVariables_backup
 mklink /J "LICENCE2\SavedVariables" "%CD%\LICENCE1\SavedVariables"
 ```
 
@@ -84,7 +84,7 @@ Sprawdzenie: `dir /AL "LICENCE2"` powinno pokazać `<JUNCTION>` przy `SavedVaria
 
 ```bat
 rmdir "LICENCE2\SavedVariables"
-ren "LICENCE2\SavedVariables_zaloha" SavedVariables
+ren "LICENCE2\SavedVariables_backup" SavedVariables
 ```
 
 > **Uwaga:** usuwaj łącze tylko przez `rmdir` **bez** `/S`. Usuwanie rekurencyjne mogłoby skasować dane głównej licencji.

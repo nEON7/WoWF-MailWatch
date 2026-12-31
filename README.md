@@ -64,9 +64,9 @@ Linking just the `MailWatch.lua` file is not enough. WoW replaces it with a new 
    ```
    PROPOJIT_LICENCE.bat "D:\Games\World of Warcraft"
    ```
-3. The script's prompts are in Czech. Enter in this order: the number of the game version, the number of the main licence, and `A` to confirm (`N` cancels).
+3. Enter the number of the game version, then the number of the main licence, and confirm with `Y` (`N` cancels).
 
-The script installs the addon and links **all other** licences in the folder to the main one. It does not delete their original data, it only renames it to `SavedVariables_zaloha` ("zaloha" means backup). Settings of addons missing from the main licence are copied into it. Licences already linked are skipped, so after adding another licence just run it again and choose the same main one.
+The script installs the addon and links **all other** licences in the folder to the main one. It does not delete their original data, it only renames it to `SavedVariables_backup`. Settings of addons missing from the main licence are copied into it. Licences already linked are skipped, so after adding another licence just run it again and choose the same main one.
 
 ### Manually
 
@@ -74,7 +74,7 @@ Use this if you only want to link some of the licences. WoW must be closed, and 
 
 ```bat
 cd /d "C:\Path\World of Warcraft\_forever_\WTF\Account"
-ren "LICENCE2\SavedVariables" SavedVariables_zaloha
+ren "LICENCE2\SavedVariables" SavedVariables_backup
 mklink /J "LICENCE2\SavedVariables" "%CD%\LICENCE1\SavedVariables"
 ```
 
@@ -84,7 +84,7 @@ To check: `dir /AL "LICENCE2"` should show `<JUNCTION>` next to `SavedVariables`
 
 ```bat
 rmdir "LICENCE2\SavedVariables"
-ren "LICENCE2\SavedVariables_zaloha" SavedVariables
+ren "LICENCE2\SavedVariables_backup" SavedVariables
 ```
 
 > **Warning:** remove the link only with `rmdir` **without** `/S`. A recursive delete could erase the main licence's data.

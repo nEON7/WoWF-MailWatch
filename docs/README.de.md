@@ -64,9 +64,9 @@ Nur die Datei `MailWatch.lua` zu verknüpfen reicht nicht. WoW ersetzt sie beim 
    ```
    PROPOJIT_LICENCE.bat "D:\Games\World of Warcraft"
    ```
-3. Das Skript fragt auf Tschechisch. Gib der Reihe nach ein: die Nummer der Spielversion, die Nummer der Hauptlizenz und `A` zum Bestätigen (`N` bricht ab).
+3. Gib die Nummer der Spielversion ein, dann die der Hauptlizenz, und bestätige mit `Y` (`N` bricht ab). Das Skript fragt auf Englisch.
 
-Das Skript installiert das Addon und verbindet **alle anderen** Lizenzen im Ordner mit der Hauptlizenz. Ihre ursprünglichen Daten löscht es nicht, sondern benennt sie nur in `SavedVariables_zaloha` um („zaloha“ heißt Sicherung). Einstellungen von Addons, die der Hauptlizenz fehlen, werden dorthin kopiert. Bereits verbundene Lizenzen werden übersprungen. Nach dem Hinzufügen einer weiteren Lizenz startest du es also einfach erneut und wählst dieselbe Hauptlizenz.
+Das Skript installiert das Addon und verbindet **alle anderen** Lizenzen im Ordner mit der Hauptlizenz. Ihre ursprünglichen Daten löscht es nicht, sondern benennt sie nur in `SavedVariables_backup` um. Einstellungen von Addons, die der Hauptlizenz fehlen, werden dorthin kopiert. Bereits verbundene Lizenzen werden übersprungen. Nach dem Hinzufügen einer weiteren Lizenz startest du es also einfach erneut und wählst dieselbe Hauptlizenz.
 
 ### Von Hand
 
@@ -74,7 +74,7 @@ Wenn du nur einige Lizenzen verbinden willst. WoW muss geschlossen sein, die Bef
 
 ```bat
 cd /d "C:\Path\World of Warcraft\_forever_\WTF\Account"
-ren "LICENCE2\SavedVariables" SavedVariables_zaloha
+ren "LICENCE2\SavedVariables" SavedVariables_backup
 mklink /J "LICENCE2\SavedVariables" "%CD%\LICENCE1\SavedVariables"
 ```
 
@@ -84,7 +84,7 @@ Kontrolle: `dir /AL "LICENCE2"` sollte bei `SavedVariables` den Eintrag `<JUNCTI
 
 ```bat
 rmdir "LICENCE2\SavedVariables"
-ren "LICENCE2\SavedVariables_zaloha" SavedVariables
+ren "LICENCE2\SavedVariables_backup" SavedVariables
 ```
 
 > **Achtung:** Entferne die Verknüpfung nur mit `rmdir` **ohne** `/S`. Rekursives Löschen könnte die Daten der Hauptlizenz löschen.
