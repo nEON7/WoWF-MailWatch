@@ -60,7 +60,11 @@ SPOJOVÁNÍ STACKŮ (od verze 1.6)
 - "saves N" = kolik slotů ušetříš. "send N from your bags" = tolik můžeš poslat hned;
   tyhle řádky jsou nahoře. Najetí myší ukáže, kde co leží.
 - Vynechává soulbound věci, dobírky a postavy jiné frakce nebo jiného realmu.
-- Jen radí, nic neposílá.
+- Tlačítko pod oknem (od verze 1.13, ve Stackách u otevřené schránky) práci odkliká:
+  1. klik "Take from mail" vybere z pošty věci na jeden dopis (nejvýš 12 stacků) a spojí je,
+  2. klik "Write the letter" připraví dopis, 3. zkontroluj ho a odešli tlačítkem hry.
+  Pak tlačítko nabídne další dopis. Najetí myší ukáže, co v něm bude; pravé tlačítko ho zahodí.
+- Samo od sebe nic nevybírá ani neposílá.
 
 VÝROBA (od verze 1.9)
 - Recepty si addon přečte sám pár vteřin po přihlášení, takže se na každé postavě jednou přihlas.

@@ -109,15 +109,15 @@ local function maxStack(id)
   return n
 end
 
--- id, link, count, bound
+-- id, link, count, bound, locked
 local function slotItem(bag, slot)
   if C_Container and C_Container.GetContainerItemInfo then
     local i = C_Container.GetContainerItemInfo(bag, slot)
-    if i then return i.itemID, i.hyperlink, i.stackCount, i.isBound end
+    if i then return i.itemID, i.hyperlink, i.stackCount, i.isBound, i.isLocked end
     return
   end
-  local _, count, _, _, _, _, link, _, _, id, bound = GetContainerItemInfo(bag, slot)
-  return id, link, count, bound
+  local _, count, locked, _, _, _, link, _, _, id, bound = GetContainerItemInfo(bag, slot)
+  return id, link, count, bound, locked
 end
 
 local bagIDs, bankIDs = {}, {}
@@ -915,6 +915,7 @@ local function bankMoves(groups, plan)
     return a.id < b.id
   end)
   local room = c.bankFree + math.max(0, (c.free or 0) - RESERVE) - math.max(0, plan.chars[key] and plan.chars[key].need or 0)
+    - (slots[key] or 0)                    -- what already waits in its mailbox or is on the way
   for _, m in ipairs(all) do
     local take = math.min(math.ceil(m.n / m.max), room)
     if take > 0 then
@@ -1151,7 +1152,7 @@ local MIN_HEIGHT = 156
 local TOP, BOTTOM = 62, PAD + 28          -- space above and below the list
 local SIDES = PAD + 32                    -- left margin + scroll bar
 local win
-local showWindow
+local showWindow, updateAction
 local view = "all"                        -- "all" mail, "warn" = expiring mail, "stacks", "craft"
 local state = { who = false }             -- character shown in the window, false = all of them
 
@@ -1504,6 +1505,249 @@ local function applyLanguage()
   for _, row in ipairs(win.rows) do setFont(row.text, "GameFontHighlight") end
 end
 
+-- ---- Button that does the work at the mailbox ---------------------------
+-- Every step starts with a click of the player: the first click takes the items of one
+-- letter out of the mail and stacks them, the second one fills in the letter. Sending it
+-- is left to the player and the Send button of the game.
+
+local job                                 -- running only between a click and the end of its step
+
+local function mailOpen() return MailFrame and MailFrame:IsShown() end
+
+local function bagStacks(id)
+  local out = {}
+  for _, bag in ipairs(bagIDs) do
+    for slot = 1, GetSlots(bag) or 0 do
+      local item, _, count, bound, locked = slotItem(bag, slot)
+      if item == id and not bound then out[#out + 1] = { bag = bag, slot = slot, n = count or 1, locked = locked } end
+    end
+  end
+  table.sort(out, function(a, b) return a.n > b.n end)
+  return out
+end
+
+-- The next letter of the plan that fits into the bags, or things to merge here:
+-- { to = charKey or nil, items = { { id, n, max, partial = take all partial stacks, left = amount of others }, ... } }
+local function nextBatch()
+  local groups, plan = findMerges()
+  local p, moves = plan.chars[myKey], bankMoves(groups, plan)[myKey]
+  local list, batch = {}, { items = {} }
+  for _, step in ipairs(p and plan.order or {}) do
+    if p.to[step.key] and not step.again then
+      for _, m in ipairs(p.to[step.key]) do
+        list[#list + 1] = { to = step.key, id = m.g.id, n = m.n, max = m.g.max, partial = true,
+          parts = m.parts, room = math.max(0, math.ceil(m.owner.loose / m.g.max) - m.owner.bagStacks) }
+      end
+    end
+  end
+  for _, m in ipairs(moves or {}) do
+    local parts = math.ceil(m.n / m.max)
+    list[#list + 1] = { to = storageKey(), id = m.id, n = m.n, max = m.max, parts = parts, room = parts }
+  end
+  if #list == 0 then
+    for _, m in ipairs(p and p.merge or {}) do
+      local pieces = 0
+      for _, place in ipairs({ "bags", "mail" }) do
+        for _, n in ipairs(m.owner[place]) do if n < m.g.max then pieces = pieces + 1 end end
+      end
+      if m.owner.key == myKey and pieces > 1 then
+        list[#list + 1] = { id = m.g.id, n = 0, max = m.g.max, partial = true, parts = 1,
+          room = math.max(0, math.ceil(m.owner.loose / m.g.max) - m.owner.bagStacks) }
+      end
+    end
+  end
+  if #list == 0 then return end
+  batch.to = list[1].to
+  local room, parts, byID = (freeSlots(bagIDs) or 0) - 1, MAX_SEND, {}
+  for _, e in ipairs(list) do
+    if e.to == batch.to then
+      if not e.partial then                -- full stacks can be sent in several letters
+        local k = math.min(e.parts, room, parts)
+        if k < e.parts then e.n = k * e.max end
+        e.parts, e.room = k, k
+      end
+      if e.parts > 0 and e.parts <= parts and (e.room <= room or e.room == 0) then
+        room, parts = room - e.room, parts - e.parts
+        local item = byID[e.id]
+        if not item then
+          item = { id = e.id, n = 0, max = e.max, left = 0 }
+          byID[e.id] = item
+          batch.items[#batch.items + 1] = item
+        end
+        item.n = item.n + e.n
+        if e.partial then item.partial = true else item.left = item.left + e.n end
+      end
+    end
+  end
+  return batch
+end
+
+local function endJob(done)
+  job = nil
+  local c = db().chars[myKey]
+  if done and c.batch then
+    if c.batch.to then c.batch.ready = true else c.batch = nil end
+  end
+  scanBags()
+  if win and win:IsShown() then showWindow(view, true) end
+end
+
+local function bagTotal(id)
+  local n = 0
+  for _, stack in ipairs(bagStacks(id)) do n = n + stack.n end
+  return n
+end
+
+-- one attachment that belongs to the letter: mail index, attachment, itemID, count
+local function findAttachment(items)
+  for i = 1, (GetInboxNumItems()) do
+    local _, _, _, _, _, cod = GetInboxHeaderInfo(i)
+    if (cod or 0) == 0 then
+      for j = 1, MAX_RECV do
+        local link = GetInboxItemLink(i, j)
+        local id = link and tonumber(link:match("item:(%d+)"))
+        for _, item in ipairs(id and items or {}) do
+          if item.id == id then
+            local count = countOf(GetInboxItem(i, j)) or 1
+            if item.partial and count < item.max then return i, j, item, count end
+            if item.left >= count and (not item.partial or count >= item.max) then return i, j, item, count, true end
+          end
+        end
+      end
+    end
+  end
+end
+
+local function jobStep()
+  if not job then return end
+  local this = job
+  C_Timer.After(0.2, function() if job == this then jobStep() end end)
+  if not mailOpen() then return endJob() end
+  if C_Mail and C_Mail.IsCommandPending and C_Mail.IsCommandPending() then return end
+  if job.waitFor then                      -- until the last item has arrived in the bags
+    if bagTotal(job.waitFor.id) >= job.waitFor.total then job.waitFor = nil
+    elseif GetTime() - job.waitFor.since > 4 then return endJob() end
+    if job and job.waitFor then return end
+  end
+  local items = db().chars[myKey].batch.items
+  local i, j, item, count, other = findAttachment(items)
+  if i then
+    local fits = (freeSlots(bagIDs) or 0) > 0
+    for _, stack in ipairs(bagStacks(item.id)) do fits = fits or stack.n + count <= item.max end
+    if not fits then return endJob(true) end
+    if other then item.left = item.left - count end
+    job.waitFor = { id = item.id, total = bagTotal(item.id) + count, since = GetTime() }
+    return TakeInboxItem(i, j)
+  end
+  for _, wanted in ipairs(items) do        -- everything is here, put partial stacks together
+    local partial = {}
+    for _, stack in ipairs(bagStacks(wanted.id)) do
+      if stack.locked then
+        job.locked = (job.locked or 0) + 1
+        return job.locked > 25 and endJob(true) or nil
+      end
+      if stack.n < wanted.max then partial[#partial + 1] = stack end
+    end
+    if #partial > 1 and job.merged < 40 and not GetCursorInfo() then
+      job.merged, job.locked = job.merged + 1, 0
+      local from, to = partial[#partial], partial[1]
+      C_Container.PickupContainerItem(from.bag, from.slot)
+      C_Container.PickupContainerItem(to.bag, to.slot)
+      return
+    end
+  end
+  endJob(true)
+end
+
+local function fillLetter(batch)
+  local to = db().chars[batch.to]
+  if not to or GetCursorInfo() then return end
+  if MailFrameTab_OnClick then MailFrameTab_OnClick(MailFrameTab2, 2) end
+  ClearSendMail()
+  local index = 0
+  for _, item in ipairs(batch.items) do
+    local left = item.n
+    for _, stack in ipairs(bagStacks(item.id)) do
+      if stack.n <= left and not stack.locked and index < MAX_SEND then
+        index, left = index + 1, left - stack.n
+        C_Container.PickupContainerItem(stack.bag, stack.slot)
+        ClickSendMailItemButton(index)
+        if GetCursorInfo() then ClearCursor() end
+      end
+    end
+  end
+  if index == 0 then return end            -- the items are not in the bags any more
+  SendMailNameEditBox:SetText(to.name)
+  if SendMailSubjectEditBox:GetText() == "" then SendMailSubjectEditBox:SetText("MailWatch") end
+  return true
+end
+
+local function actionClick(_, button)
+  local c = db().chars[myKey]
+  if button == "RightButton" then
+    job, c.batch = nil, nil
+  elseif job or not mailOpen() then
+    return
+  elseif c.batch and c.batch.ready then
+    if fillLetter(c.batch) then c.batch.filled = true elseif not GetCursorInfo() then c.batch = nil end
+  else
+    c.batch = c.batch or nextBatch()
+    if c.batch and #c.batch.items == 0 then c.batch = nil end
+    if c.batch then
+      job = { merged = 0 }
+      jobStep()
+    end
+  end
+  updateAction()
+end
+
+function updateAction()
+  if not win then return end
+  local c = db().chars[myKey]
+  if view ~= "stacks" or not mailOpen() or not (C_Container and C_Container.PickupContainerItem) then return win.action:Hide() end
+  local batch = c.batch or nextBatch()
+  if not batch then return win.action:Hide() end
+  local name, n = batch.to and db().chars[batch.to] and db().chars[batch.to].name, #batch.items
+  local text
+  if job then text = L("Working...")
+  elseif n == 0 then text = L("Make room in your bags first")
+  elseif batch.filled then text = L("Check the letter and press Send")
+  elseif batch.ready then text = L("Write the letter to %s: %d", name or "?", n)
+  elseif batch.to then text = L("Take from mail for %s: %d", name or "?", n)
+  else text = L("Take from mail and merge: %d", n) end
+  setFont(win.action.text, "GameFontNormal")
+  win.action.text:SetText(text)
+  win.action:SetEnabled(not job and n > 0)
+  win.action:Show()
+end
+
+local function actionTooltip(self)
+  local batch = db().chars[myKey].batch or nextBatch()
+  if not batch then return end
+  openTip(self, "ANCHOR_TOP")
+  tip:AddLine(self.text:GetText())
+  for _, item in ipairs(batch.items) do
+    local info = db().items[item.id]
+    tip:AddLine((info and info.link or "#" .. item.id) .. (item.n > 0 and " x" .. item.n or ""), 1, 1, 1)
+  end
+  if db().chars[myKey].batch then tip:AddLine(L("Right-click: drop this letter"), 0.7, 0.7, 0.7) end
+  showTip()
+end
+
+local function addActionButton()
+  local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+  b:SetSize(360, 28)
+  b:SetPoint("TOP", win, "BOTTOM", 0, -2)
+  b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  b.text:SetPoint("CENTER")
+  b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  b:SetScript("OnClick", actionClick)
+  b:SetScript("OnEnter", actionTooltip)
+  b:SetScript("OnLeave", hideTip)
+  b:Hide()
+  win.action = b
+end
+
 -- keepOpen: do not close when no mail is expiring (the settings were just changed)
 function showWindow(newView, keepOpen)
   view = newView
@@ -1519,7 +1763,7 @@ function showWindow(newView, keepOpen)
     if win then win:Hide() end
     return
   end
-  if not win then createWindow() end
+  if not win then createWindow(); addActionButton() end
   if win.lang ~= db().lang then applyLanguage() end
   if not keepOpen then     -- /mw days or /mw lang may have changed them
     win.daysDrop:GenerateMenu()
@@ -1545,10 +1789,11 @@ function showWindow(newView, keepOpen)
   win.count = #lines
   if win:GetPoint() ~= "TOPLEFT" then anchorTopLeft() end
   layout()
+  updateAction()
 end
 
 local function refreshWindow()
-  if win and win:IsShown() then showWindow(view) end
+  if win and win:IsShown() then showWindow(view, view == "stacks") end
 end
 
 local function onLogin()
@@ -1591,6 +1836,8 @@ f:SetScript("OnEvent", function(_, event)
     f:RegisterEvent("BANKFRAME_CLOSED")
     pcall(f.RegisterEvent, f, "PLAYERBANKSLOTS_CHANGED")   -- not on every client
     pcall(f.RegisterEvent, f, "NEW_RECIPE_LEARNED")
+    f:RegisterEvent("MAIL_SHOW")
+    if MailFrame then MailFrame:HookScript("OnHide", function() updateAction() end) end
     C_Timer.After(4, onLogin)
     C_Timer.After(8, readRecipes)
   elseif event == "NEW_RECIPE_LEARNED" then
@@ -1604,7 +1851,11 @@ f:SetScript("OnEvent", function(_, event)
   elseif event == "MAIL_INBOX_UPDATE" then
     scanInbox()
     refreshWindow()
+  elseif event == "MAIL_SHOW" then
+    C_Timer.After(0.5, refreshWindow)
   elseif event == "MAIL_SEND_SUCCESS" then
+    local c = db().chars[myKey]
+    if outgoing and c.batch and c.batch.filled and c.batch.to == outgoing.key then c.batch = nil end
     commitOutgoing()
     refreshWindow()
   elseif event == "MAIL_FAILED" then

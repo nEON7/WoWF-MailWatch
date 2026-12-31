@@ -2,7 +2,7 @@
 ## Title: MailWatch
 ## Notes: Warns before mail with items expires on any of your characters and suggests which stacks to merge.
 ## Author: neon
-## Version: 1.12
+## Version: 1.13
 ## SavedVariables: MailWatchDB
 
 Locale.lua

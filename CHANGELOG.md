@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13
+
+A button under the Stacks view does the work at the mailbox, one letter at a time: the first click takes the items out of the mail and stacks them, the second one fills in the letter, and you send it yourself. Mail already on its way to the storage character counts against its free space.
+
 ## 1.12
 
 With the bank switch on, partial stacks go straight to the storage character instead of filling up the bags of the others. Only materials the owner crafts with are merged at home.
