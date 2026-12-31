@@ -6,6 +6,8 @@ Mały addon do **WoW Forever** (interfejs 16001). Zapamiętuje pocztę wszystkic
 
 Addon tylko czyta i doradza. Niczego sam nie wysyła ani nie odbiera.
 
+![MailWatch](screenshot-mail.png)
+
 ## Instalacja
 
 1. Skopiuj folder `MailWatch` do `World of Warcraft\_forever_\Interface\AddOns\`.

@@ -6,6 +6,8 @@ Malý addon pro **WoW Forever** (rozhraní 16001). Pamatuje si poštu všech tv�
 
 Addon jen čte a radí. Nic sám neposílá ani nevybírá.
 
+![MailWatch](screenshot-mail.png)
+
 ## Instalace
 
 1. Zkopíruj složku `MailWatch` do `World of Warcraft\_forever_\Interface\AddOns\`.

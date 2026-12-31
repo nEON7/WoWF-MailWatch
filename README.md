@@ -6,6 +6,8 @@ A small addon for **WoW Forever** (interface 16001). It remembers the mail of al
 
 The addon only reads and advises. It never sends or collects anything by itself.
 
+![MailWatch](docs/screenshot-mail.png)
+
 ## Installation
 
 1. Copy the `MailWatch` folder to `World of Warcraft\_forever_\Interface\AddOns\`.

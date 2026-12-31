@@ -1,13 +1,21 @@
-# Push a tag such as v1.6 (same as "## Version" in MailWatch.toc) to publish a release.
-# The zip and release.json are what WowUp needs to install from the GitHub URL.
+# How to release: raise "## Version" in MailWatch.toc, add a "## X.Y" section to CHANGELOG.md,
+# commit, then push the tag vX.Y. It goes to GitHub Releases (WowUp installs from there),
+# Wago, CurseForge and WoWInterface. If one site fails, use "Re-run failed jobs".
+# Running this workflow by hand only checks the tokens and publishes nothing.
 name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: write
+env:
+  CF_ID: '1922899'
+  WAGO_ID: nGv0806x
+  WOWI_ID: '27458'
 jobs:
   release:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,13 +26,39 @@ jobs:
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match version $version in the toc"; exit 1
           fi
+          tr -d '\r' < CHANGELOG.md | awk -v h="## $version" '$0==h{p=1;next} /^## /{p=0} p' > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no section for $version"; exit 1; }
           cp LICENSE MailWatch/LICENSE.txt
           zip -r "MailWatch-$version.zip" MailWatch
           jq -n --arg v "$version" --argjson i "$interface" \
             '{releases: [{name: "MailWatch", version: $v, filename: "MailWatch-\($v).zip", nolib: false,
               metadata: [{flavor: "forever", interface: $i}]}]}' > release.json
           cat release.json
-      - name: Publish
+      - name: Publish on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" MailWatch-*.zip release.json --title "MailWatch ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" MailWatch-*.zip release.json --title "MailWatch ${GITHUB_REF_NAME#v}" --notes-file notes.md
+
+  site:
+    needs: release
+    # Also runs for the manual token check, where the release job is skipped.
+    if: ${{ !cancelled() && (needs.release.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [wago, curseforge, wowinterface]
+    env:
+      SITE: ${{ matrix.site }}
+      TOKEN: ${{ matrix.site == 'wago' && secrets.WAGO_API_TOKEN || matrix.site == 'curseforge' && secrets.CF_API_TOKEN || secrets.WOWI_API_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check token
+        run: bash .github/publish.sh check
+      - name: Upload
+        if: github.event_name == 'push'
+        run: |
+          gh release download "$GITHUB_REF_NAME" --pattern 'MailWatch-*.zip'
+          gh release view "$GITHUB_REF_NAME" --json body --jq .body > notes.md
+          bash .github/publish.sh upload
