@@ -17,6 +17,8 @@ POUŽITÍ
 - Po přihlášení vyskočí okno, pokud je nějaká sledovaná pošta.
 - Nabídky dole v okně: "Open at login" = kdy okno otevřít (vždy / jen když něco brzy
   vyprší / nikdy), "Warn before" = kolik dní předem varovat (3/7/14/30).
+- Zaškrtávátko "Open with the mailbox and the bank": okno se otevře samo se schránkou a bankou
+  a zase se s nimi zavře (ve výchozím stavu vypnuté).
 - /mw               otevře/zavře okno se vší sledovanou poštou (podle vypršení)
 - /mw chat          totéž vypíše do chatu
 - /mw stacks        co se vyplatí spojit do stacků (nebo tlačítko "Stacks" v okně)
@@ -64,6 +66,8 @@ SPOJOVÁNÍ STACKŮ (od verze 1.6)
   1. klik "Take from mail" vybere z pošty věci na jeden dopis (nejvýš 12 stacků) a spojí je,
   2. klik "Write the letter" připraví dopis, 3. klik "Send the letter" ho odešle (před ním si ho můžeš prohlédnout).
   Pak tlačítko nabídne další dopis. Najetí myší ukáže, co v něm bude; pravé tlačítko ho zahodí.
+- Skladové postavě tlačítko nabídne "Take out the mail": vybere tolik, kolik se vejde (1 místo
+  nechá volné). Ulož věci do banky a klikni znovu.
 - Samo od sebe nic nevybírá ani neposílá.
 
 VÝROBA (od verze 1.9)

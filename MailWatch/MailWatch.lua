@@ -851,7 +851,7 @@ local function sortedNames(set)
   return table.concat(out, ", ")
 end
 
--- Everything that waits in the mail (without COD): charKey -> itemID -> { n, full, link, exp }
+-- Everything that waits in the mail (without COD): charKey -> itemID -> { n, full, least, link, exp }
 local function waiting()
   local d, out = db(), {}
   for _, e in ipairs(collect()) do
@@ -862,9 +862,9 @@ local function waiting()
         count = tonumber(count) or 1
         local max = d.items[id] and d.items[id].max or maxStack(id) or 1
         out[e.key] = out[e.key] or {}
-        local w = out[e.key][id] or { id = id, link = link or item, max = max, n = 0, full = 0, exp = e.exp }
+        local w = out[e.key][id] or { id = id, link = link or item, max = max, n = 0, full = 0, least = count, exp = e.exp }
         out[e.key][id] = w
-        w.n, w.exp = w.n + count, math.min(w.exp, e.exp)
+        w.n, w.exp, w.least = w.n + count, math.min(w.exp, e.exp), math.min(w.least, count)
         if count >= max then w.full = w.full + count end
       end
     end
@@ -1148,8 +1148,8 @@ local function printChat()
 end
 
 local WIDTH, PAD = 480, 12
-local MIN_HEIGHT = 156
-local TOP, BOTTOM = 62, PAD + 28          -- space above and below the list
+local MIN_HEIGHT = 182
+local TOP, BOTTOM = 62, PAD + 54          -- space above and below the list
 local SIDES = PAD + 32                    -- left margin + scroll bar
 local win
 local showWindow, updateAction
@@ -1433,7 +1433,7 @@ local function createWindow()
     savePosition()
   end)
   table.insert(UISpecialFrames, "MailWatchFrame")   -- close with Escape
-  win:SetScript("OnHide", function() state.who = false end)   -- opens with all characters again
+  win:SetScript("OnHide", function() state.who, win.auto = false, nil end)   -- opens with all characters again
 
   win.title = win:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   win.title:SetPoint("TOPLEFT", PAD, -PAD)
@@ -1471,6 +1471,12 @@ local function createWindow()
   charDrop:ClearAllPoints()
   charDrop:SetPoint("TOPLEFT", PAD, -32)
   win.charDrop = charDrop
+  win.openWith = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
+  win.openWith:SetSize(24, 24)
+  win.openWith:SetPoint("BOTTOMLEFT", PAD - 4, PAD + 25)
+  win.openWith:SetScript("OnClick", function(self) db().openWith = self:GetChecked() and true or nil end)
+  win.openWithLabel = win:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  win.openWithLabel:SetPoint("LEFT", win.openWith, "RIGHT", 2, 0)
   addResizeGrip()
 end
 
@@ -1497,6 +1503,8 @@ local function applyLanguage()
   setFont(win.title, "GameFontNormal")
   setFont(win.loginLabel, "GameFontNormalSmall", 2)
   setFont(win.daysLabel, "GameFontNormalSmall", 2)
+  setFont(win.openWithLabel, "GameFontNormalSmall", 2)
+  win.openWithLabel:SetText(L("Open with the mailbox and the bank"))
   win.loginLabel:SetText(L("Open at login"))
   win.daysLabel:SetText(L("Warn before"))
   win.loginDrop:GenerateMenu()
@@ -1526,6 +1534,30 @@ local function bagStacks(id)
   return out
 end
 
+-- The storage character just empties its mailbox, as much as fits into the bags
+local function takeBatch()
+  local list, batch = {}, { items = {} }
+  for _, w in pairs(waiting()[myKey] or {}) do list[#list + 1] = w end
+  if #list == 0 then return end
+  table.sort(list, function(a, b) if a.exp ~= b.exp then return a.exp < b.exp end return a.id < b.id end)
+  local room = (freeSlots(bagIDs) or 0) - 1
+  for _, w in ipairs(list) do
+    local spare = 0                        -- in the stacks that are already in the bags
+    for _, stack in ipairs(bagStacks(w.id)) do spare = spare + math.max(0, w.max - stack.n) end
+    local slots = math.max(0, math.ceil((w.n - spare) / w.max))
+    local n = w.n
+    if slots > room then
+      slots = math.max(0, room)
+      n = math.min(n, slots * w.max + spare)
+    end
+    if n >= w.least then                   -- an attachment cannot be taken out in parts
+      room = room - slots
+      batch.items[#batch.items + 1] = { id = w.id, n = n, max = w.max, left = n }
+    end
+  end
+  return batch
+end
+
 -- The next letter of the plan that fits into the bags, or things to merge here:
 -- { to = charKey or nil, items = { { id, n, max, partial = take all partial stacks, left = amount of others }, ... } }
 local function nextBatch()
@@ -1544,6 +1576,7 @@ local function nextBatch()
     local parts = math.ceil(m.n / m.max)
     list[#list + 1] = { to = storageKey(), id = m.id, n = m.n, max = m.max, parts = parts, room = parts }
   end
+  if #list == 0 and myKey == storageKey() then return takeBatch() end
   if #list == 0 then
     for _, m in ipairs(p and p.merge or {}) do
       local pieces = 0
@@ -1746,7 +1779,8 @@ function updateAction()
   elseif batch.filled then text = L("Send the letter to %s: %d", name or "?", n)
   elseif batch.ready then text = L("Write the letter to %s: %d", name or "?", n)
   elseif batch.to then text = L("Take from mail for %s: %d", name or "?", n)
-  else text = L("Take from mail and merge: %d", n) end
+  elseif batch.items[1].partial then text = L("Take from mail and merge: %d", n)
+  else text = L("Take out the mail: %d", n) end
   setFont(win.action.text, "GameFontNormal")
   win.action.text:SetText(text)
   win.action:SetEnabled(not job and not sentAt and n > 0)
@@ -1806,6 +1840,7 @@ function showWindow(newView, keepOpen)
     or view == "craft" and L("MailWatch - what can be crafted")
     or warnOnly and L("MailWatch - mail expiring within %d days", db().warnDays)
     or L("MailWatch - all tracked mail"))
+  win.openWith:SetChecked(db().openWith or false)
   win.tabs.all:SetText(L("Mail"))
   win.tabs.stacks:SetText(L("Stacks"))
   win.tabs.craft:SetText(L("Crafting"))
@@ -1832,6 +1867,20 @@ local function onLogin()
   local mode = db().login
   if mode == "expiring" then showWindow("warn")
   elseif mode == "always" and #collect() > 0 then showWindow("all") end
+end
+
+-- The window can come and go with the mailbox and the bank. It shows the steps of this
+-- character, or the whole plan if there is nothing to do here.
+local function openWith()
+  if not db().openWith or win and win:IsShown() then return end
+  local groups, plan = findMerges()
+  state.who = (plan.chars[myKey] or bankMoves(groups, plan)[myKey]) and myKey or false
+  showWindow("stacks")
+  win.auto = true
+end
+
+local function closeWith()
+  if win and win.auto and not mailOpen() and not bankOpen then win:Hide() end
 end
 
 local function readRecipes()
@@ -1869,22 +1918,27 @@ f:SetScript("OnEvent", function(_, event)
     pcall(f.RegisterEvent, f, "PLAYERBANKSLOTS_CHANGED")   -- not on every client
     pcall(f.RegisterEvent, f, "NEW_RECIPE_LEARNED")
     f:RegisterEvent("MAIL_SHOW")
-    if MailFrame then MailFrame:HookScript("OnHide", function() updateAction() end) end
+    if MailFrame then MailFrame:HookScript("OnHide", function() updateAction(); closeWith() end) end
     C_Timer.After(4, onLogin)
     C_Timer.After(8, readRecipes)
   elseif event == "NEW_RECIPE_LEARNED" then
     C_Timer.After(1, readRecipes)
   elseif event == "BANKFRAME_CLOSED" then
     bankOpen = nil
+    closeWith()
   elseif event == "BAG_UPDATE_DELAYED" or event == "BANKFRAME_OPENED" or event == "PLAYERBANKSLOTS_CHANGED" then
     if event == "BANKFRAME_OPENED" then bankOpen = true end
     scanBags()
+    if event == "BANKFRAME_OPENED" then openWith() end
     if view == "stacks" or view == "craft" then refreshWindow() end
   elseif event == "MAIL_INBOX_UPDATE" then
     scanInbox()
     refreshWindow()
   elseif event == "MAIL_SHOW" then
-    C_Timer.After(0.5, refreshWindow)
+    C_Timer.After(0.5, function()
+      if mailOpen() then openWith() end
+      refreshWindow()
+    end)
   elseif event == "MAIL_SEND_SUCCESS" then
     local c = db().chars[myKey]
     if outgoing and c.batch and c.batch.filled and c.batch.to == outgoing.key then c.batch = nil end

@@ -19,6 +19,8 @@ for _, code in ipairs(ns.LANGS) do ns.HAS[code] = true end
 
 ns.TEXT = {
   CZ = {
+    ["Take out the mail: %d"] = "Vyber z pošty: %d",
+    ["Open with the mailbox and the bank"] = "Otevřít se schránkou a bankou",
     ["Take from mail for %s: %d"] = "Vyber z pošty pro %s: %d",
     ["Write the letter to %s: %d"] = "Připrav dopis pro %s: %d",
     ["Send the letter to %s: %d"] = "Odešli dopis pro %s: %d",
@@ -87,6 +89,8 @@ ns.TEXT = {
     ["unknown character %s."] = "postavu %s neznám.",
   },
   SK = {
+    ["Take out the mail: %d"] = "Vyber z pošty: %d",
+    ["Open with the mailbox and the bank"] = "Otvoriť so schránkou a bankou",
     ["Take from mail for %s: %d"] = "Vyber z pošty pre %s: %d",
     ["Write the letter to %s: %d"] = "Priprav list pre %s: %d",
     ["Send the letter to %s: %d"] = "Odošli list pre %s: %d",
@@ -155,6 +159,8 @@ ns.TEXT = {
     ["unknown character %s."] = "postavu %s nepoznám.",
   },
   PL = {
+    ["Take out the mail: %d"] = "Odbierz pocztę: %d",
+    ["Open with the mailbox and the bank"] = "Otwieraj ze skrzynką i bankiem",
     ["Take from mail for %s: %d"] = "Odbierz z poczty dla %s: %d",
     ["Write the letter to %s: %d"] = "Przygotuj list do %s: %d",
     ["Send the letter to %s: %d"] = "Wyślij list do %s: %d",
@@ -223,6 +229,8 @@ ns.TEXT = {
     ["unknown character %s."] = "nie znam postaci %s.",
   },
   DE = {
+    ["Take out the mail: %d"] = "Post herausnehmen: %d",
+    ["Open with the mailbox and the bank"] = "Mit Briefkasten und Bank öffnen",
     ["Take from mail for %s: %d"] = "Aus der Post holen für %s: %d",
     ["Write the letter to %s: %d"] = "Brief vorbereiten an %s: %d",
     ["Send the letter to %s: %d"] = "Brief absenden an %s: %d",
@@ -298,6 +306,8 @@ ns.TEXT = {
     ["unknown character %s."] = "Charakter %s ist unbekannt.",
   },
   ES = {
+    ["Take out the mail: %d"] = "Sacar el correo: %d",
+    ["Open with the mailbox and the bank"] = "Abrir con el buzón y el banco",
     ["Take from mail for %s: %d"] = "Sacar del correo para %s: %d",
     ["Write the letter to %s: %d"] = "Preparar la carta para %s: %d",
     ["Send the letter to %s: %d"] = "Enviar la carta a %s: %d",
@@ -373,6 +383,8 @@ ns.TEXT = {
     ["unknown character %s."] = "personaje desconocido: %s.",
   },
   FR = {
+    ["Take out the mail: %d"] = "Retirer le courrier : %d",
+    ["Open with the mailbox and the bank"] = "Ouvrir avec la boîte aux lettres et la banque",
     ["Take from mail for %s: %d"] = "Retirer du courrier pour %s : %d",
     ["Write the letter to %s: %d"] = "Préparer la lettre pour %s : %d",
     ["Send the letter to %s: %d"] = "Envoyer la lettre à %s : %d",
@@ -448,6 +460,8 @@ ns.TEXT = {
     ["unknown character %s."] = "personnage inconnu : %s.",
   },
   IT = {
+    ["Take out the mail: %d"] = "Ritira la posta: %d",
+    ["Open with the mailbox and the bank"] = "Apri con la cassetta postale e la banca",
     ["Take from mail for %s: %d"] = "Ritira dalla posta per %s: %d",
     ["Write the letter to %s: %d"] = "Prepara la lettera per %s: %d",
     ["Send the letter to %s: %d"] = "Invia la lettera a %s: %d",
@@ -523,6 +537,8 @@ ns.TEXT = {
     ["unknown character %s."] = "personaggio sconosciuto: %s.",
   },
   PT = {
+    ["Take out the mail: %d"] = "Retirar o correio: %d",
+    ["Open with the mailbox and the bank"] = "Abrir com a caixa de correio e o banco",
     ["Take from mail for %s: %d"] = "Retirar do correio para %s: %d",
     ["Write the letter to %s: %d"] = "Preparar a carta para %s: %d",
     ["Send the letter to %s: %d"] = "Enviar a carta para %s: %d",
@@ -598,6 +614,8 @@ ns.TEXT = {
     ["unknown character %s."] = "personagem desconhecido: %s.",
   },
   RU = {
+    ["Take out the mail: %d"] = "Забрать почту: %d",
+    ["Open with the mailbox and the bank"] = "Открывать вместе с почтой и банком",
     ["Take from mail for %s: %d"] = "Забрать из почты для %s: %d",
     ["Write the letter to %s: %d"] = "Подготовить письмо для %s: %d",
     ["Send the letter to %s: %d"] = "Отправить письмо для %s: %d",
@@ -673,6 +691,8 @@ ns.TEXT = {
     ["unknown character %s."] = "персонаж %s неизвестен.",
   },
   KR = {
+    ["Take out the mail: %d"] = "우편 꺼내기: %d",
+    ["Open with the mailbox and the bank"] = "우편함과 은행을 열 때 함께 열기",
     ["Take from mail for %s: %d"] = "우편에서 꺼내기 (%s): %d",
     ["Write the letter to %s: %d"] = "편지 준비 (%s): %d",
     ["Send the letter to %s: %d"] = "편지 보내기 (%s): %d",
@@ -748,6 +768,8 @@ ns.TEXT = {
     ["unknown character %s."] = "알 수 없는 캐릭터: %s",
   },
   CN = {
+    ["Take out the mail: %d"] = "取出邮件:%d",
+    ["Open with the mailbox and the bank"] = "打开邮箱和银行时一起打开",
     ["Take from mail for %s: %d"] = "从邮件取出,给%s:%d",
     ["Write the letter to %s: %d"] = "准备寄给%s的信:%d",
     ["Send the letter to %s: %d"] = "寄出给%s的信:%d",
@@ -823,6 +845,8 @@ ns.TEXT = {
     ["unknown character %s."] = "未知角色: %s",
   },
   TW = {
+    ["Take out the mail: %d"] = "取出郵件:%d",
+    ["Open with the mailbox and the bank"] = "打開郵箱和銀行時一起打開",
     ["Take from mail for %s: %d"] = "從郵件取出,給%s:%d",
     ["Write the letter to %s: %d"] = "準備寄給%s的信:%d",
     ["Send the letter to %s: %d"] = "寄出給%s的信:%d",

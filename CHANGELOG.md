@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15
+
+A checkbox at the bottom of the window (off by default) opens MailWatch together with the mailbox and the bank, and closes it with them again. At the mailbox, the storage character gets a button that takes out as much mail as fits into the bags.
+
 ## 1.14
 
 The third click on the button at the mailbox sends the prepared letter.
