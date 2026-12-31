@@ -23,6 +23,7 @@ Addon iba číta a radí. Nič sám neposiela ani nevyberá.
 | `/mw` | otvorí alebo zavrie okno s poštou |
 | `/mw stacks` | čo sa oplatí spojiť do stackov, s jedným plánom pre všetky postavy: kto komu čo pošle a v akom poradí sa prihlasovať. Ponuka pod nadpisom alebo kliknutie na riadok ukáže jednu postavu. Počíta aj s voľným miestom v taškách, takže zber nedostane postava s plnými taškami. Pri otvorenej schránke tlačidlo pod oknom vyberie z pošty veci na jeden list, spojí ich, list pripraví a odošle, každý krok na jedno kliknutie |
 | `/mw craft` | čo ktorá postava vyrobí zo surovín všetkých postáv dokopy a čo k receptu chýba. Na každej postave sa raz prihlás, aby addon spoznal jej recepty |
+| `/mw find linen` | kto má danú vec a kde: v taškách, v banke, v pošte alebo na ceste. To isté vie políčko na hľadanie dole v okne |
 | `/mw storage Name` | kto si vezme veci, ktoré sa inam nezmestia. Bez nastavenia je to postava s najviac voľnými miestami v taškách, `off` to vypne. Čo sa nezmestí ani tam, to plán poradí nechať v pošte. Keď raz otvorí banku, prepínač hore v Stackoch (predvolene vypnutý) ju započíta a vypíše, čo do nej presunúť z preplnených schránok |
 | `/mw chat` | vypíše poštu do chatu |
 | `/mw lang cz` | jazyk okna: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` alebo `tw` |

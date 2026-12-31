@@ -23,6 +23,7 @@ The addon only reads and advises. It never sends or collects anything by itself.
 | `/mw` | opens or closes the mail window |
 | `/mw stacks` | shows which stacks are worth merging, with one plan for all characters: who sends what to whom and in which order to log in. The menu under the title, or a click on a row, shows a single character. It also counts free bag slots, so a character with full bags is not chosen to collect. With the mailbox open, a button under the window takes the items of one letter out of the mail, stacks them, fills in the letter and sends it, one click for each step |
 | `/mw craft` | shows what each character can craft from the materials of all characters together, and what a recipe is missing. Log in once on every character so the addon learns its recipes |
+| `/mw find linen` | shows who has an item and where: bags, bank, mail or on the way. The search box at the bottom of the window does the same |
 | `/mw storage Name` | who takes the items that fit nowhere else. Without a setting it is the character with the most free bag slots, `off` turns it off. What does not fit even there is marked to be left in the mail. Once its bank has been opened, a switch at the top of the Stacks view (off by default) counts the bank in and lists what to move there from overfull mailboxes |
 | `/mw chat` | lists the mail in chat |
 | `/mw lang cz` | window language: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` or `tw` |

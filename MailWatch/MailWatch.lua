@@ -162,6 +162,20 @@ local function scanContainers(ids)
   if slots > 0 then return out end
 end
 
+-- The rest (gear, soulbound and other things that are not stacked), only for the search: link -> count
+local function scanOthers(ids)
+  local out, slots = {}, 0
+  for _, bag in ipairs(ids) do
+    local n = GetSlots(bag) or 0
+    slots = slots + n
+    for slot = 1, n do
+      local id, link, count, bound = slotItem(bag, slot)
+      if id and link and (bound or (maxStack(id) or 2) < 2) then out[link] = (out[link] or 0) + (count or 1) end
+    end
+  end
+  if slots > 0 then return out end
+end
+
 -- Empty slots that take any item, so without quivers, herb bags and the reagent bag
 local function freeSlots(ids)
   local get = C_Container and C_Container.GetContainerNumFreeSlots or GetContainerNumFreeSlots
@@ -181,8 +195,11 @@ local function scanBags()
   local c = db().chars[myKey]
   c.free = freeSlots(bagIDs) or c.free
   c.bags = scanContainers(bagIDs) or c.bags
+  c.other = c.other or {}
+  c.other.bags = scanOthers(bagIDs) or c.other.bags
   if bankOpen then
     c.bank = scanContainers(bankIDs) or c.bank
+    c.other.bank = scanOthers(bankIDs) or c.other.bank
     c.bankFree = freeSlots(bankIDs) or c.bankFree
   end
 end
@@ -1188,6 +1205,62 @@ local function buildCraftLines(who)
   return out
 end
 
+-- ---- Search -------------------------------------------------------------
+
+local MAX_FOUND = 30
+local function buildFindLines(text)
+  local found, names, out, chars = {}, {}, {}, db().chars
+  text = text:lower()
+  local function add(link, name, key, place, n, exp)
+    local item = link and link:match("|h%[(.-)%]|h")
+    if not item or not item:lower():find(text, 1, true) then return end
+    if not found[item] then found[item] = { link = link, total = 0, owners = {} }; names[#names + 1] = item end
+    local f = found[item]
+    f.total = f.total + n
+    local o = f.owners[name] or { key = key }
+    f.owners[name] = o
+    o[place] = (o[place] or 0) + n
+    if exp and (not o.exp or exp < o.exp) then o.exp = exp end
+  end
+  for key, c in pairs(chars) do
+    for _, place in ipairs({ "bags", "bank" }) do
+      for id, counts in pairs(c[place] or {}) do
+        local info, n = db().items[id], 0
+        for _, count in ipairs(counts) do n = n + count end
+        add(info and info.link, c.name, key, place, n)
+      end
+      for link, n in pairs(c.other and c.other[place] or {}) do add(link, c.name, key, place, n) end
+    end
+  end
+  for _, e in ipairs(collect()) do
+    if e.state ~= "gone" then
+      local owner = chars[e.key]
+      for _, item in ipairs(e.m.items) do
+        local link, n = item:match("^(.*|r)x(%d+)$")
+        add(link or item, owner and owner.name or e.where, e.key, e.pending and "on the way" or "mail", tonumber(n) or 1, e.exp)
+      end
+    end
+  end
+  table.sort(names)
+  for i = 1, math.min(#names, MAX_FOUND) do
+    local f, people = found[names[i]], {}
+    out[#out + 1] = { text = withCount(f.link, f.total) }
+    for name in pairs(f.owners) do people[#people + 1] = name end
+    table.sort(people)
+    for _, name in ipairs(people) do
+      local o, parts = f.owners[name], {}
+      for _, place in ipairs({ "bags", "bank", "mail", "on the way" }) do
+        if o[place] then parts[#parts + 1] = L(place) .. " " .. o[place] end
+      end
+      out[#out + 1] = { text = "   " .. BLUE .. name .. "|r - " .. table.concat(parts, ", ")
+        .. (o.exp and " " .. GREY .. "(" .. L("mail expires in %s", fmtLeft(o.exp - time())) .. ")|r" or "") }
+    end
+  end
+  if #names > MAX_FOUND then out[#out + 1] = { text = GREY .. L("+%d more", #names - MAX_FOUND) .. "|r" } end
+  if #out == 0 then out[1] = { text = L("Nothing found.") } end
+  return out
+end
+
 local function printChat()
   for _, l in ipairs(buildLines(false)) do say(l.text) end
 end
@@ -1200,6 +1273,15 @@ local win
 local showWindow, updateAction
 local view = "all"                        -- "all" mail, "warn" = expiring mail, "stacks", "craft"
 local state = { who = false }             -- character shown in the window, false = all of them
+local find                                -- text in the search box, shown instead of the view
+
+local function clearFind()
+  find = nil
+  if win and win.search then
+    win.search:SetText("")
+    win.search:ClearFocus()
+  end
+end
 
 -- Czech, Slovak and Polish letters are missing in the game's fonts on some clients,
 -- so those languages use the font that comes with the addon.
@@ -1283,6 +1365,7 @@ local function addDropdown(width, key, choices, store)
     for _, c in ipairs(choices()) do
       root:CreateRadio(c[2], function() return (store or db())[key] == c[1] end, function()
         (store or db())[key] = c[1]
+        if key == "who" then clearFind() end
         showWindow(view, true)
       end)
     end
@@ -1478,7 +1561,7 @@ local function createWindow()
     savePosition()
   end)
   table.insert(UISpecialFrames, "MailWatchFrame")   -- close with Escape
-  win:SetScript("OnHide", function() state.who, win.auto = false, nil end)   -- opens with all characters again
+  win:SetScript("OnHide", function() state.who, win.auto = false, nil; clearFind() end)   -- opens with all characters again
 
   win.title = win:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   win.title:SetPoint("TOPLEFT", PAD, -PAD)
@@ -1491,7 +1574,7 @@ local function createWindow()
     local tab = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
     tab:SetSize(72, 22)
     tab:SetPoint("TOPRIGHT", -PAD - (i - 1) * 74, -33)
-    tab:SetScript("OnClick", function() showWindow(v) end)
+    tab:SetScript("OnClick", function() clearFind(); showWindow(v) end)
     win.tabs[v] = tab
   end
 
@@ -1522,6 +1605,24 @@ local function createWindow()
   win.openWith:SetScript("OnClick", function(self) db().openWith = self:GetChecked() and true or nil end)
   win.openWithLabel = win:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   win.openWithLabel:SetPoint("LEFT", win.openWith, "RIGHT", 2, 0)
+  win.search = CreateFrame("EditBox", nil, win, "InputBoxTemplate")
+  win.search:SetSize(130, 20)
+  win.search:SetPoint("BOTTOMRIGHT", -PAD - 4, PAD + 27)
+  win.search:SetAutoFocus(false)
+  win.search:SetMaxLetters(40)
+  win.searchLabel = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  win.searchLabel:SetParent(win.search)
+  win.searchLabel:SetPoint("LEFT", win.search, "LEFT", 2, 0)
+  win.search:SetScript("OnTextChanged", function(self)
+    local text = strtrim(self:GetText() or "")
+    win.searchLabel:SetShown((self:GetText() or "") == "")
+    text = #text > 1 and text or nil
+    if text == find then return end
+    find = text
+    if win:IsShown() then showWindow(view, true) end
+  end)
+  win.search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
+  win.search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
   addResizeGrip()
 end
 
@@ -1550,6 +1651,8 @@ local function applyLanguage()
   setFont(win.daysLabel, "GameFontNormalSmall", 2)
   setFont(win.openWithLabel, "GameFontNormalSmall", 2)
   win.openWithLabel:SetText(L("Open with the mailbox and the bank"))
+  setFont(win.searchLabel, "GameFontDisableSmall", 2)
+  win.searchLabel:SetText(L("Search"))
   win.loginLabel:SetText(L("Open at login"))
   win.daysLabel:SetText(L("Warn before"))
   win.loginDrop:GenerateMenu()
@@ -2023,7 +2126,7 @@ function showWindow(newView, keepOpen)
   local warnOnly = view == "warn"
   if not db().chars[state.who] then state.who = false end
   local who = state.who or nil
-  local lines = view == "stacks" and buildStackLines(who) or view == "craft" and buildCraftLines(who)
+  local lines = find and buildFindLines(find) or view == "stacks" and buildStackLines(who) or view == "craft" and buildCraftLines(who)
     or buildLines(warnOnly, who)
   if warnOnly and #lines == 0 and keepOpen then
     lines[1] = { text = L("Nothing is expiring soon.") }
@@ -2039,7 +2142,7 @@ function showWindow(newView, keepOpen)
     win.langDrop:GenerateMenu()
     win.charDrop:GenerateMenu()
   end
-  win.title:SetText(view == "stacks" and L("MailWatch - stacks worth merging")
+  win.title:SetText(find and L("MailWatch - search: %s", find) or view == "stacks" and L("MailWatch - stacks worth merging")
     or view == "craft" and L("MailWatch - what can be crafted")
     or warnOnly and L("MailWatch - mail expiring within %d days", db().warnDays)
     or L("MailWatch - all tracked mail"))
@@ -2047,7 +2150,7 @@ function showWindow(newView, keepOpen)
   win.tabs.all:SetText(L("Mail"))
   win.tabs.stacks:SetText(L("Stacks"))
   win.tabs.craft:SetText(L("Crafting"))
-  for v, tab in pairs(win.tabs) do tab:SetEnabled(v ~= view) end
+  for v, tab in pairs(win.tabs) do tab:SetEnabled(find ~= nil or v ~= view) end
   win:Show()
   for i, l in ipairs(lines) do
     local row = getRow(i)
@@ -2176,8 +2279,11 @@ SlashCmdList.MAILWATCH = function(msg)
     local key = keyFromName(arg)
     if db().chars[key] then db().chars[key] = nil; say(L("forgot %s.", arg))
     else say(L("unknown character %s.", arg)) end
+  elseif cmd == "find" and arg then
+    if not (win and win:IsShown()) then showWindow("stacks") end
+    win.search:SetText(arg)
   elseif cmd == "help" then
-    say("/mw - open/close the window | /mw stacks - what to merge | /mw craft - what can be crafted | /mw storage Name, auto or off - who takes what does not fit | /mw chat - list in chat | /mw days N - warn N days ahead | /mw lang XX - language (" .. table.concat(ns.LANGS, ", "):lower() .. ") | /mw forget Name[-Realm] - drop a character")
+    say("/mw - open/close the window | /mw stacks - what to merge | /mw craft - what can be crafted | /mw find text - who has it and where | /mw storage Name, auto or off - who takes what does not fit | /mw chat - list in chat | /mw days N - warn N days ahead | /mw lang XX - language (" .. table.concat(ns.LANGS, ", "):lower() .. ") | /mw forget Name[-Realm] - drop a character")
   elseif cmd == "chat" then
     printChat()
   elseif cmd == "stacks" or cmd == "stack" then

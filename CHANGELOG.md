@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20
+
+A search box at the bottom of the window (or `/mw find linen`) shows who has an item and where: bags, bank, mail or on the way. Gear and soulbound items show up after each character logs in once.
+
 ## 1.19
 
 With the bank counted in, the Stacks view says what stays in the mail and why: the storage character has no room, or the owner crafts with it.

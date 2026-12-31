@@ -25,6 +25,7 @@ POUŽITÍ
                     Plán je jeden pro všechny postavy: nahoře je pořadí přihlášení, pod ním věci.
                     Kliknutí na řádek nebo nabídka pod nadpisem ukáže kroky jedné postavy.
 - /mw craft         co která postava vyrobí ze surovin všech postav (nebo tlačítko "Crafting")
+- /mw find linen    kdo má danou věc a kde: tašky, banka, pošta (nebo políčko "Search" dole v okně)
 - /mw storage Jmeno skladová postava pro věci, které se jinam nevejdou (auto = kdo má nejvíc místa, off = vypnout)
 - Výška okna se řídí obsahem. Tažením za pravý dolní roh nastavíš vlastní velikost,
   pravé tlačítko na rohu vrátí automatickou.

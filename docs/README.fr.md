@@ -23,6 +23,7 @@ L'addon se contente de lire et de conseiller. Il n'envoie et ne récupère jamai
 | `/mw` | ouvre ou ferme la fenêtre du courrier |
 | `/mw stacks` | montre quelles piles regrouper, avec un seul plan pour tous les personnages : qui envoie quoi à qui et dans quel ordre se connecter. Le menu sous le titre ou un clic sur une ligne affiche un seul personnage. Il tient compte des places libres, pour ne pas faire collecter un personnage aux sacs pleins. Boîte aux lettres ouverte, un bouton sous la fenêtre retire du courrier les objets d'une lettre, les empile, prépare la lettre et l'envoie, un clic par étape |
 | `/mw craft` | montre ce que chaque personnage peut fabriquer avec les matériaux de tous réunis et ce qui manque à une recette. Connecte-toi une fois sur chaque personnage pour que l'addon connaisse ses recettes |
+| `/mw find linen` | montre qui possède un objet et où : sacs, banque, courrier ou en route. Le champ de recherche en bas de la fenêtre fait la même chose |
 | `/mw storage Name` | qui prend ce qui ne tient nulle part ailleurs. Sans réglage, c'est le personnage avec le plus de places libres dans ses sacs, `off` le désactive. Ce qui n'y tient pas non plus est à laisser dans le courrier. Une fois sa banque ouverte, un interrupteur en haut de la vue des piles (désactivé par défaut) la prend en compte et liste ce qu'il faut y déplacer depuis les boîtes trop pleines |
 | `/mw chat` | affiche le courrier dans le chat |
 | `/mw lang cz` | langue de la fenêtre : `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` ou `tw` |
