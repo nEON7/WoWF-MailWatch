@@ -6,9 +6,9 @@ Un piccolo addon per **WoW Forever** (interfaccia 16001). Ricorda la posta di tu
 
 L'addon legge e consiglia soltanto. Non invia né ritira mai nulla da solo.
 
-![MailWatch](screenshot-mail.png)
+![MailWatch](screenshot-mail-it.png)
 
-![MailWatch stacks](screenshot-stacks.png)
+![MailWatch stacks](screenshot-stacks-it.png)
 
 ## Installazione
 

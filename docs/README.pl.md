@@ -6,9 +6,9 @@ Mały addon do **WoW Forever** (interfejs 16001). Zapamiętuje pocztę wszystkic
 
 Addon tylko czyta i doradza. Niczego sam nie wysyła ani nie odbiera.
 
-![MailWatch](screenshot-mail.png)
+![MailWatch](screenshot-mail-pl.png)
 
-![MailWatch stacks](screenshot-stacks.png)
+![MailWatch stacks](screenshot-stacks-pl.png)
 
 ## Instalacja
 
