@@ -8,6 +8,8 @@ Das Addon liest und berät nur. Es verschickt oder entnimmt nie etwas von selbst
 
 ![MailWatch](screenshot-mail.png)
 
+![MailWatch stacks](screenshot-stacks.png)
+
 ## Installation
 
 1. Kopiere den Ordner `MailWatch` nach `World of Warcraft\_forever_\Interface\AddOns\`.

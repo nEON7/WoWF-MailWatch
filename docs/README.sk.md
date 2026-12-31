@@ -8,6 +8,8 @@ Addon iba číta a radí. Nič sám neposiela ani nevyberá.
 
 ![MailWatch](screenshot-mail.png)
 
+![MailWatch stacks](screenshot-stacks.png)
+
 ## Inštalácia
 
 1. Skopíruj priečinok `MailWatch` do `World of Warcraft\_forever_\Interface\AddOns\`.
