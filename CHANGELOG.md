@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12
+
+With the bank switch on, partial stacks go straight to the storage character instead of filling up the bags of the others. Only materials the owner crafts with are merged at home.
+
 ## 1.11
 
 A switch at the top of the Stacks view counts in the bank of the storage character. It is off by default and shows up once that bank has been opened. When on, the window also lists what to move there from mailboxes that do not fit into the bags; materials the owner crafts with stay.

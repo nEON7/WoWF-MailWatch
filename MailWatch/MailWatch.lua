@@ -388,7 +388,8 @@ local PLACES = { "bags", "bank", "mail" }
 -- What does not fit anywhere goes to the storage character, or stays where it is: waiting
 -- mail takes no bag slots. The bank is left alone, so that nobody has to go there; only
 -- the storage character's one can be counted in, by a click in the window (db().useBank).
-local COST_ROOM, COST_STAY, COST_LOGIN, COST_STORE, COST_USELESS, COST_LETTER = 1e11, 2e8, 1e8, 1e6, 1e5, 1e3
+-- Then things go straight there, instead of filling up the bags of the others.
+local COST_ROOM, COST_STAY, COST_SPACE, COST_LOGIN, COST_STORE, COST_USELESS, COST_LETTER = 1e11, 2e8, 1.5e8, 1e8, 1e6, 1e5, 1e3
 local RESERVE = 4                         -- slots left free on the storage character
 local STAY = { key = "-" }                -- instead of a collector: leave the item for now
 
@@ -416,9 +417,17 @@ end
 -- Who sends item g when owner t collects it: { { from = owner, n = count }, ... }
 local function movesTo(g, t)
   if g.moves_[t.key] then return g.moves_[t.key] end
+  if g.bank and t == g.guest then          -- the bank takes all of it, not just the rests
+    local out = {}
+    for _, o in ipairs(g.owners) do
+      if o ~= t and o.partial > 0 then out[#out + 1] = { from = o, n = o.partial, parts = math.ceil(o.partial / g.max) } end
+    end
+    g.moves_[t.key] = out
+    return out
+  end
   local movers, sum = {}, t.rest
   for _, o in ipairs(g.owners) do
-    if o ~= t and o.rest > 0 then movers[#movers + 1] = { from = o, n = o.rest }; sum = sum + o.rest end
+    if o ~= t and o.rest > 0 then movers[#movers + 1] = { from = o, n = o.rest, parts = 1 }; sum = sum + o.rest end
   end
   table.sort(movers, function(a, b) if a.n ~= b.n then return a.n > b.n end return a.from.key < b.from.key end)
   for i = 1, t == g.guest and 0 or #movers do     -- leave out what would not save a slot anyway
@@ -435,7 +444,7 @@ end
 -- slots = how the number of used bag slots changes (mail is taken out into the bags).
 local function effect(g, t)
   if g.effects[t.key] then return g.effects[t.key] end
-  local out = { moves = (g.travels or t == g.guest) and t ~= STAY and movesTo(g, t) or {}, merges = {}, slots = {} }
+  local out = { moves = (g.travels or t == g.guest) and t ~= STAY and movesTo(g, t) or {}, merges = {}, slots = {}, space = 0 }
   local sent, incoming = {}, 0
   for _, m in ipairs(out.moves) do
     sent[m.from.key] = m.n
@@ -446,12 +455,15 @@ local function effect(g, t)
     if gets == 0 and not sent[o.key] and not o.merges then return end
     local change = math.ceil((math.max(0, o.loose - (sent[o.key] or 0)) + gets) / g.max) - o.bagStacks
     if t == STAY and change > 0 then return end        -- merging that needs no room is still fine
+    if g.bank and change > 0 and o.key ~= g.bank and not (g.crafters and g.crafters[o.key]) then
+      out.space = out.space + change
+    end
     if change ~= 0 then out.slots[#out.slots + 1] = { key = o.key, n = change } end
     -- what is sent away completely comes together on the way out of the mailbox
     if gets > 0 or o.merges and o.loose > (sent[o.key] or 0) then out.merges[#out.merges + 1] = o end
   end
   for _, o in ipairs(g.owners) do owner(o) end
-  if t == g.guest then owner(t) end
+  if t == g.guest and not g.guestOwns then owner(t) end
   g.effects[t.key] = out
   return out
 end
@@ -495,12 +507,13 @@ end
 -- What a set of collectors costs. Changing one item only touches its own letters;
 -- the login count depends just on who writes to whom, so it is remembered.
 local function newScore(groups, targets, logins, storage)
-  local score = { edges = {}, need = {}, attached = 0, useless = 0, stay = 0, stored = 0, over = 0 }
+  local score = { edges = {}, need = {}, attached = 0, useless = 0, stay = 0, stored = 0, space = 0, over = 0 }
   local edges, need, busy = score.edges, score.need, {}
   local chars = db().chars
   logins = logins or {}
   function score.move(g, t, by)             -- by = 1 adds the work on an item, -1 removes it
     local e = effect(g, t)
+    score.space = score.space + e.space * by
     for _, s in ipairs(e.slots) do need[s.key] = (need[s.key] or 0) + s.n * by end
     for _, o in ipairs(e.merges) do
       local n = (busy[o.key] or 0) + by
@@ -512,10 +525,10 @@ local function newScore(groups, targets, logins, storage)
     for _, m in ipairs(e.moves) do
       local from = m.from.key
       edges[from] = edges[from] or {}
-      local n = (edges[from][t.key] or 0) + by
+      local n = (edges[from][t.key] or 0) + m.parts * by
       edges[from][t.key] = n > 0 and n or nil
       if not next(edges[from]) then edges[from] = nil end
-      score.attached = score.attached + by
+      score.attached = score.attached + m.parts * by
     end
   end
   function score.order()
@@ -547,7 +560,7 @@ local function newScore(groups, targets, logins, storage)
     table.sort(parts)
     local id = table.concat(parts, "|")
     logins[id] = logins[id] or #score.order()
-    return over * COST_ROOM + score.stay * COST_STAY + logins[id] * COST_LOGIN + score.stored * COST_STORE
+    return over * COST_ROOM + score.stay * COST_STAY + score.space * COST_SPACE + logins[id] * COST_LOGIN + score.stored * COST_STORE
       + score.useless * COST_USELESS + letters * COST_LETTER + score.attached
   end
   for i, g in ipairs(groups) do score.move(g, targets[i], 1) end
@@ -592,7 +605,7 @@ local function makePlan(groups, storage)
         for _, o in ipairs(g.options) do
           local old = t[i]
           -- storage and staying are only for what does not fit
-          if o ~= old and (over > 0 or old == STAY or o ~= STAY and o ~= g.guest) then
+          if o ~= old and (g.bank or over > 0 or old == STAY or o ~= STAY and o ~= g.guest) then
             score.move(g, old, -1)
             score.move(g, o, 1)
             local c = score.cost()
@@ -649,8 +662,8 @@ local function makePlan(groups, storage)
     for _, m in ipairs(g.moves) do
       local c = char(m.from.key)
       c.to[t.key] = c.to[t.key] or {}
-      table.insert(c.to[t.key], { g = g, n = m.n, owner = m.from })
-      c.sending = c.sending + 1
+      table.insert(c.to[t.key], { g = g, n = m.n, parts = m.parts, owner = m.from })
+      c.sending = c.sending + m.parts
       char(t.key).from[m.from.key] = m.from.name
     end
     for _, o in ipairs(e.merges) do
@@ -727,6 +740,7 @@ end
 local function findMerges()
   local d = db()
   local all, crafters, storage = holdings(), recipeUsers(), storageKey()
+  local bank = d.useBank and storage and d.chars[storage].bankFree and storage or nil
   local out = {}
   local ids = {}
   for id in pairs(all) do ids[#ids + 1] = id end
@@ -755,7 +769,11 @@ local function findMerges()
       g.moves_, g.effects, g.travels = {}, {}, rests > math.ceil(sum / max)
       g.options = {}
       for i, o in ipairs(g.owners) do if g.travels or i == 1 then g.options[i] = o end end
-      if storage and not owners[storage] then
+      g.bank, g.crafters = bank, crafters[id]
+      if bank and owners[bank] and not g.travels then
+        g.guest, g.guestOwns = owners[bank], true
+        if g.options[1] ~= g.guest then g.options[2] = g.guest end
+      elseif storage and not owners[storage] then
         g.guest = { key = storage, name = d.chars[storage].name, total = 0, partial = 0, stacks = 0, rest = 0,
           loose = 0, bagStacks = 0, bags = {}, bank = {}, mail = {} }
         g.options[#g.options + 1] = g.guest
@@ -917,6 +935,7 @@ local function roomText(key, p)
   local text = L("free slots: %d", free)
   if p.need > 0 then text = text .. ", " .. L("needs: %d", p.need) end
   if db().chars[key].bankFree then text = text .. ", " .. L("bank") .. ": " .. db().chars[key].bankFree end
+  if db().useBank and key == storageKey() then free = free + (db().chars[key].bankFree or 0) end
   return " " .. (p.need > free and "|cffff4040" or GREY) .. "(" .. text .. ")|r"
 end
 
@@ -951,8 +970,10 @@ local function buildStackLines(who)
     for _, step in ipairs(plan.order) do      -- recipients in login order
       local list = p.to[step.key]
       if list and not step.again then
+        local parts = 0
+        for _, m in ipairs(list) do parts = parts + m.parts end
         out[#out + 1] = { entry = { char = step.key }, text = "|cffffd100" .. L("Send to:") .. "|r " .. BLUE .. chars[step.key].name
-          .. "|r " .. GREY .. "(" .. L("letters: %d", math.ceil(#list / MAX_SEND)) .. ")|r" }
+          .. "|r " .. GREY .. "(" .. L("letters: %d", math.ceil(parts / MAX_SEND)) .. ")|r" }
         for _, m in ipairs(list) do
           out[#out + 1] = { entry = { merge = m.g }, text = "   " .. withCount(m.g.link, m.n) .. " " .. placesText(m.owner, m.g.max) }
         end
@@ -1291,7 +1312,7 @@ local function rowTooltip(row)
     local names = {}
     for key in pairs(recipeUsers()[g.id] or {}) do names[key] = db().chars[key] and db().chars[key].name end
     if next(names) then tip:AddLine(L("Crafts with it: ") .. sortedNames(names), 0.25, 1, 0.25) end
-    if g.target and g.target == g.guest then
+    if g.target and g.target == g.guest and not g.guestOwns then
       tip:AddLine(g.guest.name .. " " .. L("(collect here)") .. " " .. L("(storage)"), 0.4, 0.73, 1)
     end
     clickHint(e)
