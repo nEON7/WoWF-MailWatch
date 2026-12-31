@@ -1,0 +1,30 @@
+# Push a tag such as v1.6 (same as "## Version" in MailWatch.toc) to publish a release.
+# The zip and release.json are what WowUp needs to install from the GitHub URL.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build zip
+        run: |
+          version=$(sed -n 's/^## Version: *//p' MailWatch/MailWatch.toc | tr -d '\r')
+          interface=$(sed -n 's/^## Interface: *//p' MailWatch/MailWatch.toc | tr -d '\r')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match version $version in the toc"; exit 1
+          fi
+          cp LICENSE MailWatch/LICENSE.txt
+          zip -r "MailWatch-$version.zip" MailWatch
+          jq -n --arg v "$version" --argjson i "$interface" \
+            '{releases: [{name: "MailWatch", version: $v, filename: "MailWatch-\($v).zip", nolib: false,
+              metadata: [{flavor: "forever", interface: $i}]}]}' > release.json
+          cat release.json
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" MailWatch-*.zip release.json --title "MailWatch ${GITHUB_REF_NAME#v}" --generate-notes
