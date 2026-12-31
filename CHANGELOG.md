@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.21
+
+The search has a row of its own with a label, so that it is easy to find.
+
 ## 1.20
 
 A search box at the bottom of the window (or `/mw find linen`) shows who has an item and where: bags, bank, mail or on the way. Gear and soulbound items show up after each character logs in once.

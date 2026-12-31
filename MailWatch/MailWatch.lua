@@ -1266,8 +1266,8 @@ local function printChat()
 end
 
 local WIDTH, PAD = 480, 12
-local MIN_HEIGHT = 182
-local TOP, BOTTOM = 62, PAD + 54          -- space above and below the list
+local MIN_HEIGHT = 210
+local TOP, BOTTOM = 62, PAD + 82          -- space above and below the list
 local SIDES = PAD + 32                    -- left margin + scroll bar
 local win
 local showWindow, updateAction
@@ -1606,16 +1606,20 @@ local function createWindow()
   win.openWithLabel = win:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   win.openWithLabel:SetPoint("LEFT", win.openWith, "RIGHT", 2, 0)
   win.search = CreateFrame("EditBox", nil, win, "InputBoxTemplate")
-  win.search:SetSize(130, 20)
-  win.search:SetPoint("BOTTOMRIGHT", -PAD - 4, PAD + 27)
+  win.search:SetHeight(22)
   win.search:SetAutoFocus(false)
   win.search:SetMaxLetters(40)
-  win.searchLabel = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  win.searchLabel:SetParent(win.search)
-  win.searchLabel:SetPoint("LEFT", win.search, "LEFT", 2, 0)
+  local icon = win:CreateTexture(nil, "OVERLAY")
+  icon:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
+  icon:SetSize(16, 16)
+  icon:SetPoint("BOTTOMLEFT", PAD, PAD + 54)
+  icon:SetVertexColor(1, 0.82, 0)
+  win.searchLabel = win:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  win.searchLabel:SetPoint("LEFT", icon, "RIGHT", 4, 2)
+  win.search:SetPoint("LEFT", win.searchLabel, "RIGHT", 12, 0)   -- a row of its own, as wide as the window
+  win.search:SetPoint("RIGHT", win, "RIGHT", -PAD - 4, 0)
   win.search:SetScript("OnTextChanged", function(self)
     local text = strtrim(self:GetText() or "")
-    win.searchLabel:SetShown((self:GetText() or "") == "")
     text = #text > 1 and text or nil
     if text == find then return end
     find = text
@@ -1651,7 +1655,7 @@ local function applyLanguage()
   setFont(win.daysLabel, "GameFontNormalSmall", 2)
   setFont(win.openWithLabel, "GameFontNormalSmall", 2)
   win.openWithLabel:SetText(L("Open with the mailbox and the bank"))
-  setFont(win.searchLabel, "GameFontDisableSmall", 2)
+  setFont(win.searchLabel, "GameFontNormal")
   win.searchLabel:SetText(L("Search"))
   win.loginLabel:SetText(L("Open at login"))
   win.daysLabel:SetText(L("Warn before"))
