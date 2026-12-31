@@ -98,6 +98,49 @@ local function scanInbox()
   c.scanned, c.shown, c.total = now, shown, total
 end
 
+-- ---- Missing names ------------------------------------------------------
+
+-- The client gives links without a name ("[]") for items it has not loaded yet. The item ID
+-- is in them, so the name is filled in later, also in what was saved earlier.
+local asked = {}              -- itemID -> true = requested, "done" = the client answered
+local function fixLink(text)
+  if not text:find("|h[]|h", 1, true) then return text end
+  return (text:gsub("(|c[^|]*)(|Hitem:(%d+)[^|]*)|h%[%]|h", function(color, link, id)
+    id = tonumber(id)
+    local get = C_Item and C_Item.GetItemInfo or GetItemInfo
+    local name, full
+    if get then name, full = get(id) end
+    if name and name ~= "" then
+      return (full and full:match("^(|c[^|]*)|H") or color) .. link .. "|h[" .. name .. "]|h"
+    end
+    if not asked[id] then
+      asked[id] = true
+      if C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
+    end
+  end))
+end
+
+local function fixNames()
+  for _, info in pairs(db().items) do
+    if info.link then info.link = fixLink(info.link) end
+  end
+  for _, c in pairs(db().chars) do
+    for _, list in ipairs({ c.mails or {}, c.pending or {} }) do
+      for _, m in ipairs(list) do
+        for i, item in ipairs(m.items or {}) do m.items[i] = fixLink(item) end
+      end
+    end
+    for place, links in pairs(c.other or {}) do
+      local fixed = {}
+      for link, n in pairs(links) do
+        local new = fixLink(link)
+        fixed[new] = (fixed[new] or 0) + n
+      end
+      c.other[place] = fixed
+    end
+  end
+end
+
 -- ---- Bags and bank ------------------------------------------------------
 
 local GetSlots = C_Container and C_Container.GetContainerNumSlots or GetContainerNumSlots
@@ -1262,6 +1305,7 @@ local function buildFindLines(text)
 end
 
 local function printChat()
+  fixNames()
   for _, l in ipairs(buildLines(false)) do say(l.text) end
 end
 
@@ -2127,6 +2171,7 @@ end
 -- keepOpen: do not close when no mail is expiring (the settings were just changed)
 function showWindow(newView, keepOpen)
   view = newView
+  fixNames()
   local warnOnly = view == "warn"
   if not db().chars[state.who] then state.who = false end
   local who = state.who or nil
@@ -2203,7 +2248,17 @@ f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("MAIL_INBOX_UPDATE")
 f:RegisterEvent("MAIL_SEND_SUCCESS")
 f:RegisterEvent("MAIL_FAILED")
-f:SetScript("OnEvent", function(_, event)
+pcall(f.RegisterEvent, f, "GET_ITEM_INFO_RECEIVED")
+local redraw
+f:SetScript("OnEvent", function(_, event, id, ok)
+  if event == "GET_ITEM_INFO_RECEIVED" then      -- a name we asked for has arrived
+    if asked[id] ~= true or ok == false then return end
+    asked[id] = "done"
+    if redraw then return end
+    redraw = true
+    C_Timer.After(0.3, function() redraw = nil; refreshWindow() end)
+    return
+  end
   if event == "PLAYER_LOGIN" then
     me, realm = UnitName("player"), GetRealmName()
     local oldKey = keyFromName(me)

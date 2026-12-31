@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22
+
+Fixed: items in sent mail were sometimes listed without a name, as empty brackets. The names are filled in, also in mail saved earlier.
+
 ## 1.21
 
 The search has a row of its own with a label, so that it is easy to find.
