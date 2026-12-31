@@ -1,4 +1,4 @@
-# MailWatch
+# WoWF-MailWatch: MailWatch pro WoW Forever
 
 Malý addon pro **WoW Forever** (rozhraní 16001). Pamatuje si poštu všech tvých postav a po přihlášení varuje, než něco vyprší. Umí také poradit, které načaté stacky se vyplatí spojit a u koho.
 
@@ -89,4 +89,4 @@ ren "LICENCE2\SavedVariables_zaloha" SavedVariables
 
 ## Licence
 
-Zdarma pod licencí [MIT](LICENSE). Addon můžeš používat, upravovat i šířit dál, jen u něj zachovej uvedení autora a zdroje: **nEON7**, https://github.com/nEON7/MailWatch.
+Zdarma pod licencí [MIT](LICENSE). Addon můžeš používat, upravovat i šířit dál, jen u něj zachovej uvedení autora a zdroje: **nEON7**, https://github.com/nEON7/WoWF-MailWatch.
