@@ -4,7 +4,7 @@
 
 Mały addon do **WoW Forever** (interfejs 16001). Zapamiętuje pocztę wszystkich twoich postaci i po zalogowaniu ostrzega, zanim coś wygaśnie. Potrafi też podpowiedzieć, które niepełne stosy warto połączyć i na której postaci.
 
-Addon tylko czyta i doradza. Niczego sam nie wysyła ani nie odbiera.
+Sam z siebie niczego nie odbiera, nie wysyła ani nie przenosi: każdy krok przy skrzynce i w banku zaczyna się od twojego kliknięcia.
 
 ![MailWatch](screenshot-mail-pl.png)
 

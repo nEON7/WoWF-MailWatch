@@ -4,7 +4,7 @@
 
 Malý addon pre **WoW Forever** (rozhranie 16001). Pamätá si poštu všetkých tvojich postáv a po prihlásení varuje, skôr než niečo vyprší. Vie aj poradiť, ktoré načaté stacky sa oplatí spojiť a u koho.
 
-Addon iba číta a radí. Nič sám neposiela ani nevyberá.
+Sám od seba nič nevyberá, neposiela ani nepresúva: každý krok pri schránke aj banke spustíš kliknutím.
 
 ![MailWatch](screenshot-mail-sk.png)
 

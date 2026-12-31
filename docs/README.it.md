@@ -4,7 +4,7 @@
 
 Un piccolo addon per **WoW Forever** (interfaccia 16001). Ricorda la posta di tutti i tuoi personaggi e all'accesso ti avvisa prima che qualcosa scada. Può anche suggerire quali pile incomplete conviene unire e su quale personaggio.
 
-L'addon legge e consiglia soltanto. Non invia né ritira mai nulla da solo.
+Non ritira, invia o sposta nulla da solo: ogni passo alla cassetta postale o in banca inizia con un tuo clic.
 
 ![MailWatch](screenshot-mail-it.png)
 

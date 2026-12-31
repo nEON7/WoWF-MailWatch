@@ -4,7 +4,7 @@
 
 A small addon for **WoW Forever** (interface 16001). It remembers the mail of all your characters and warns you after login before anything expires. It can also suggest which partial stacks are worth merging, and on which character.
 
-The addon only reads and advises. It never sends or collects anything by itself.
+Nothing is taken, sent or moved on its own: every step at the mailbox or the bank starts with your click.
 
 ![MailWatch](docs/screenshot-mail.png)
 

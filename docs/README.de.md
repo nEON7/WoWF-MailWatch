@@ -4,7 +4,7 @@
 
 Ein kleines Addon für **WoW Forever** (Interface 16001). Es merkt sich die Post all deiner Charaktere und warnt dich nach dem Einloggen, bevor etwas abläuft. Außerdem schlägt es vor, welche angebrochenen Stapel sich zusammenlegen lassen und bei welchem Charakter.
 
-Das Addon liest und berät nur. Es verschickt oder entnimmt nie etwas von selbst.
+Von allein wird nichts herausgenommen, verschickt oder verschoben: Jeder Schritt am Briefkasten oder in der Bank beginnt mit deinem Klick.
 
 ![MailWatch](screenshot-mail-de.png)
 

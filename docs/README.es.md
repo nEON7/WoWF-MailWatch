@@ -4,7 +4,7 @@
 
 Un pequeño addon para **WoW Forever** (interfaz 16001). Recuerda el correo de todos tus personajes y, al iniciar sesión, te avisa antes de que algo caduque. También puede sugerir qué montones incompletos conviene juntar y en qué personaje.
 
-El addon solo lee y aconseja. Nunca envía ni recoge nada por su cuenta.
+No saca, envía ni mueve nada por su cuenta: cada paso en el buzón o en el banco empieza con tu clic.
 
 ![MailWatch](screenshot-mail-es.png)
 

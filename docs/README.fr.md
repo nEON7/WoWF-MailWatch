@@ -4,7 +4,7 @@
 
 Un petit addon pour **WoW Forever** (interface 16001). Il mémorise le courrier de tous vos personnages et vous avertit à la connexion avant que quelque chose n'expire. Il peut aussi suggérer quelles piles incomplètes regrouper, et sur quel personnage.
 
-L'addon se contente de lire et de conseiller. Il n'envoie et ne récupère jamais rien de lui-même.
+Rien n'est retiré, envoyé ou déplacé tout seul : chaque étape à la boîte aux lettres ou à la banque commence par ton clic.
 
 ![MailWatch](screenshot-mail-fr.png)
 
