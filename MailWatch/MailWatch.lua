@@ -24,7 +24,7 @@ local function db()
   MailWatchDB = MailWatchDB or {}
   MailWatchDB.warnDays = MailWatchDB.warnDays or 7
   MailWatchDB.login = MailWatchDB.login or "always"   -- "always", "expiring" or "never"
-  MailWatchDB.lang = MailWatchDB.lang or ns.DEFAULT   -- see Locale.lua
+  if not ns.HAS[MailWatchDB.lang or ""] then MailWatchDB.lang = ns.DEFAULT end   -- see Locale.lua
   MailWatchDB.chars = MailWatchDB.chars or {}
   MailWatchDB.items = MailWatchDB.items or {}         -- itemID -> { link, max stack }
   return MailWatchDB
@@ -765,7 +765,7 @@ SlashCmdList.MAILWATCH = function(msg)
   elseif cmd == "lang" then
     local code = (arg or ""):upper()
     if code == "CS" then code = "CZ" end
-    if code == "EN" or ns.TEXT[code] then
+    if ns.HAS[code] then
       db().lang = code
       refreshWindow()
     else
@@ -776,7 +776,7 @@ SlashCmdList.MAILWATCH = function(msg)
     if db().chars[key] then db().chars[key] = nil; say(L("forgot %s.", arg))
     else say(L("unknown character %s.", arg)) end
   elseif cmd == "help" then
-    say("/mw - open/close the window | /mw stacks - what to merge | /mw chat - list in chat | /mw days N - warn N days ahead | /mw lang cz - language (en, cz, sk, pl, de, es, fr, it) | /mw forget Name[-Realm] - drop a character")
+    say("/mw - open/close the window | /mw stacks - what to merge | /mw chat - list in chat | /mw days N - warn N days ahead | /mw lang XX - language (" .. table.concat(ns.LANGS, ", "):lower() .. ") | /mw forget Name[-Realm] - drop a character")
   elseif cmd == "chat" then
     printChat()
   elseif cmd == "stacks" or cmd == "stack" then

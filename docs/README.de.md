@@ -23,7 +23,7 @@ Das Addon liest und berät nur. Es verschickt oder entnimmt nie etwas von selbst
 | `/mw` | öffnet oder schließt das Postfenster |
 | `/mw stacks` | zeigt, welche Stapel sich zusammenlegen lassen |
 | `/mw chat` | listet die Post im Chat auf |
-| `/mw lang cz` | Sprache des Fensters: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr` oder `it` |
+| `/mw lang cz` | Sprache des Fensters: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it` oder `pt`; im russischen, koreanischen und chinesischen Client auch `ru`, `kr`, `cn`, `tw` |
 | `/mw days 10` | warnt 10 Tage im Voraus |
 | `/mw forget Name` | vergisst einen Charakter |
 | `/mw help` | Hilfe |

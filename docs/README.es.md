@@ -23,7 +23,7 @@ El addon solo lee y aconseja. Nunca envía ni recoge nada por su cuenta.
 | `/mw` | abre o cierra la ventana del correo |
 | `/mw stacks` | muestra qué montones conviene juntar |
 | `/mw chat` | muestra el correo en el chat |
-| `/mw lang cz` | idioma de la ventana: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr` o `it` |
+| `/mw lang cz` | idioma de la ventana: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it` o `pt`; en los clientes ruso, coreano y chino también `ru`, `kr`, `cn`, `tw` |
 | `/mw days 10` | avisa con 10 días de antelación |
 | `/mw forget Name` | olvida un personaje |
 | `/mw help` | ayuda |
