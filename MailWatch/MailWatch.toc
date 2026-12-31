@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: MailWatch
+## Notes: Warns before mail with items expires on any of your characters and suggests which stacks to merge.
+## Author: neon
+## Version: 1.6
+## SavedVariables: MailWatchDB
+
+MailWatch.lua

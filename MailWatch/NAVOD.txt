@@ -1,0 +1,69 @@
+MailWatch - hlídání vypršení pošty napříč postavami
+====================================================
+
+INSTALACE
+1. Složku MailWatch zkopíruj do:
+   World of Warcraft\<verze hry>\Interface\AddOns\MailWatch
+   (uvnitř musí být přímo MailWatch.toc a MailWatch.lua)
+2. Ve hře zjisti číslo verze rozhraní:
+   /run print((select(4, GetBuildInfo())))
+   Pokud se liší od 11507, přepiš ho v MailWatch.toc na řádku "## Interface:",
+   nebo v seznamu addonů zaškrtni "Load out of date AddOns".
+3. Na KAŽDÉ postavě se jednou přihlas a otevři poštovní schránku.
+   Addon pak ví, co kde leží. Poštu poslanou vlastní postavě si pamatuje hned
+   při odeslání (jen postavám, které už addon zná).
+
+POUŽITÍ
+- Po přihlášení vyskočí okno, pokud je nějaká sledovaná pošta.
+- Nabídky dole v okně: "Open at login" = kdy okno otevřít (vždy / jen když něco brzy
+  vyprší / nikdy), "Warn before" = kolik dní předem varovat (3/7/14/30).
+- /mw               otevře/zavře okno se vší sledovanou poštou (podle vypršení)
+- /mw chat          totéž vypíše do chatu
+- /mw stacks        co se vyplatí spojit do stacků (nebo tlačítko "Stacks" v okně)
+- Výška okna se řídí obsahem. Tažením za pravý dolní roh nastavíš vlastní velikost,
+  pravé tlačítko na rohu vrátí automatickou.
+- Okno jde přetáhnout myší a zavřít Escapem; najetí na řádek ukáže celý obsah.
+- /mw days 10       varovat 10 dní dopředu
+- /mw forget Jmeno  zapomene postavu (např. smazanou), u jiného realmu Jmeno-Realm
+- Sleduje jen poštu s předměty, penězi nebo dobírkou (COD).
+
+SPOJOVÁNÍ STACKŮ (od verze 1.6)
+- Addon si pamatuje i tašky (samy, při každé změně) a banku (když ji otevřeš).
+- Hledá načaté stacky stejné věci na všech postavách: v taškách, bance i poště.
+- Navrhne postavu, která má té věci nejvíc a zároveň načatý stack. Plné stacky nechává být.
+- "saves N" = kolik slotů ušetříš. "send N from your bags" = tolik můžeš poslat hned;
+  tyhle řádky jsou nahoře. Najetí myší ukáže, kde co leží.
+- Vynechává soulbound věci, dobírky a postavy jiné frakce nebo jiného realmu.
+- Jen radí, nic neposílá.
+
+BARVY
+- červená: méně než 2 dny
+- žlutá:   do varovací hranice (výchozí 7 dní)
+- zelená:  v pohodě
+- šedá:    pravděpodobně už smazáno
+- "returned to sender": pošta se vrátila odesílateli, má dalších 30 dní
+- "returned mail - deleted when it expires!": vrácená pošta, po vypršení ZMIZÍ
+
+VÍCE LICENCÍ NA JEDNOM BATTLE.NET ÚČTU
+Každá licence má vlastní data addonu, takže sama od sebe vidí jen svoje postavy.
+Propojit se dají tak, že druhá licence bude používat složku SavedVariables té první
+(Windows "junction"). Propojit jen soubor MailWatch.lua NEFUNGUJE spolehlivě -
+WoW při ukládání soubor nahradí a odkaz se zruší.
+
+Postup (WoW musí být zavřený):
+1. Najdi složky licencí:
+   World of Warcraft\<verze hry>\WTF\Account\
+   Jmenují se např. 12345678#1 a 12345678#2.
+2. Složku 12345678#2\SavedVariables přejmenuj na SavedVariables_zaloha.
+3. Spusť Příkazový řádek (cmd) a zadej (cesty uprav podle sebe, uvozovky nech):
+   mklink /J "C:\...\WTF\Account\12345678#2\SavedVariables" "C:\...\WTF\Account\12345678#1\SavedVariables"
+4. Pokud chceš zachovat nastavení jiných addonů z druhé licence, zkopíruj
+   z SavedVariables_zaloha soubory, které v první licenci chybí.
+
+Upozornění:
+- Obě licence pak sdílejí nastavení VŠECH addonů (jen ta "na účet",
+  nastavení jednotlivých postav zůstávají zvlášť).
+- Nehraj na obou licencích současně: data se ukládají při odhlášení a
+  poslední odhlášený klient přepíše data toho druhého.
+- Zrušení: smaž junction (rmdir "...\12345678#2\SavedVariables" - smaže jen
+  odkaz, ne data) a přejmenuj SavedVariables_zaloha zpět.
