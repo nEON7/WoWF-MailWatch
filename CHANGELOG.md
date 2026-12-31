@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18
+
+The button offers to send a letter only when the attachments really are in it. Attachments the game did not take are tried again, and after closing the mailbox the letter is written again.
+
 ## 1.17
 
 With the bank counted in, a character with full bags but room in the bank stays the storage character. Before, another character took over and the buttons at the mailbox and the bank disappeared.

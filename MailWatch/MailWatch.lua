@@ -1788,27 +1788,69 @@ local function storeStep()
   endStore()
 end
 
+-- What the form of the game really holds: itemID -> count, number of attachments
+local function attached()
+  local ids, slots = {}, 0
+  for i = 1, MAX_SEND do
+    local link = GetSendMailItemLink(i)
+    local id = link and tonumber(link:match("item:(%d+)"))
+    if id then ids[id], slots = (ids[id] or 0) + (countOf(GetSendMailItem(i)) or 1), slots + 1 end
+  end
+  return ids, slots
+end
+
+local function attachMissing(batch)
+  local have = attached()
+  local index, picked = 1, 0
+  for _, item in ipairs(batch.items) do
+    local left = item.n - (have[item.id] or 0)
+    for _, stack in ipairs(bagStacks(item.id)) do
+      while index <= MAX_SEND and GetSendMailItemLink(index) do index = index + 1 end
+      if stack.n <= left and not stack.locked and index <= MAX_SEND then
+        left, picked = left - stack.n, picked + 1
+        C_Container.PickupContainerItem(stack.bag, stack.slot)
+        ClickSendMailItemButton(index)
+        if GetCursorInfo() then ClearCursor() end
+        index = index + 1
+      end
+    end
+  end
+  return picked
+end
+
+-- The game may refuse an attachment, so look at the form and add what is missing
+local function fillStep()
+  if not job then return end
+  local this, c = job, db().chars[myKey]
+  local batch = c.batch
+  if not mailOpen() or not batch then return endJob() end
+  local _, slots = attached()
+  if job.tries < 8 and attachMissing(batch) > 0 or job.tries == 0 then
+    job.tries = job.tries + 1
+    C_Timer.After(0.3, function() if job == this then fillStep() end end)
+    return
+  end
+  if slots > 0 then
+    batch.filled = true
+    if job.tries >= 8 then say("Some items could not be attached - check the letter before you send it.") end
+  elseif job.tries >= 8 then
+    say("The game did not accept the attachments - close the mailbox, open it and try again.")
+  else
+    c.batch = nil                          -- the items are not in the bags any more
+  end
+  endJob()
+end
+
 local function fillLetter(batch)
   local to = db().chars[batch.to]
   if not to or GetCursorInfo() then return end
   if MailFrameTab_OnClick then MailFrameTab_OnClick(MailFrameTab2, 2) end
   ClearSendMail()
-  local index = 0
-  for _, item in ipairs(batch.items) do
-    local left = item.n
-    for _, stack in ipairs(bagStacks(item.id)) do
-      if stack.n <= left and not stack.locked and index < MAX_SEND then
-        index, left = index + 1, left - stack.n
-        C_Container.PickupContainerItem(stack.bag, stack.slot)
-        ClickSendMailItemButton(index)
-        if GetCursorInfo() then ClearCursor() end
-      end
-    end
-  end
-  if index == 0 then return end            -- the items are not in the bags any more
+  batch.filled = nil
   SendMailNameEditBox:SetText(to.name)
   if SendMailSubjectEditBox:GetText() == "" then SendMailSubjectEditBox:SetText("MailWatch") end
-  return true
+  job = { tries = 0 }
+  fillStep()
 end
 
 -- Press the Send button of the game, if the form still holds the letter of the batch
@@ -1858,7 +1900,7 @@ local function actionClick(_, button)
     sentAt = now
     C_Timer.After(5, function() if sentAt == now then sentAt = nil; updateAction() end end)
   elseif c.batch and c.batch.ready then
-    if fillLetter(c.batch) then c.batch.filled = true elseif not GetCursorInfo() then c.batch = nil end
+    if db().chars[c.batch.to] then fillLetter(c.batch) else c.batch = nil end
   else
     c.batch = c.batch or nextBatch()
     if c.batch and #c.batch.items == 0 then c.batch = nil end
@@ -1886,6 +1928,8 @@ function updateAction()
   if view ~= "stacks" or not mailOpen() or not (C_Container and C_Container.PickupContainerItem) then return win.action:Hide() end
   local batch = c.batch or nextBatch()
   if not batch then return win.action:Hide() end
+  -- the game drops the attachments when the mailbox closes, then the letter is to be written again
+  if batch.filled and not job and not sentAt and select(2, attached()) == 0 then batch.filled = nil end
   local name, n = batch.to and db().chars[batch.to] and db().chars[batch.to].name, #batch.items
   local text
   if job or sentAt then text = L("Working...")
