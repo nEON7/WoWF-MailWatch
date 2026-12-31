@@ -14,7 +14,7 @@ L'addon se contente de lire et de conseiller. Il n'envoie et ne récupère jamai
 
 1. Copiez le dossier `MailWatch` dans `World of Warcraft\_forever_\Interface\AddOns\`.
 2. Tapez `/reload` en jeu ou relancez le jeu.
-3. Ouvrez une fois la boîte aux lettres avec chaque personnage, ainsi que la banque si vous voulez des conseils sur les piles.
+3. Ouvrez une fois la boîte aux lettres avec chaque personnage. La banque est facultative : son contenu compte comme matériaux de fabrication.
 
 ## Commandes
 
@@ -23,6 +23,7 @@ L'addon se contente de lire et de conseiller. Il n'envoie et ne récupère jamai
 | `/mw` | ouvre ou ferme la fenêtre du courrier |
 | `/mw stacks` | montre quelles piles regrouper, avec un seul plan pour tous les personnages : qui envoie quoi à qui et dans quel ordre se connecter. Le menu sous le titre ou un clic sur une ligne affiche un seul personnage. Il tient compte des places libres, pour ne pas faire collecter un personnage aux sacs pleins |
 | `/mw craft` | montre ce que chaque personnage peut fabriquer avec les matériaux de tous réunis et ce qui manque à une recette. Connecte-toi une fois sur chaque personnage pour que l'addon connaisse ses recettes |
+| `/mw storage Name` | qui prend ce qui ne tient nulle part ailleurs. Sans réglage, c'est le personnage avec le plus de places libres dans ses sacs, `off` le désactive. Ce qui n'y tient pas non plus est à laisser dans le courrier |
 | `/mw chat` | affiche le courrier dans le chat |
 | `/mw lang cz` | langue de la fenêtre : `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` ou `tw` |
 | `/mw days 10` | avertit 10 jours à l'avance |

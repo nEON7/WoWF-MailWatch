@@ -14,7 +14,7 @@ El addon solo lee y aconseja. Nunca envía ni recoge nada por su cuenta.
 
 1. Copia la carpeta `MailWatch` en `World of Warcraft\_forever_\Interface\AddOns\`.
 2. Escribe `/reload` en el juego o reinícialo.
-3. Abre una vez el buzón con cada personaje, y también el banco si quieres sugerencias de montones.
+3. Abre una vez el buzón con cada personaje. El banco es opcional: lo que hay en él cuenta como material para fabricar.
 
 ## Comandos
 
@@ -23,6 +23,7 @@ El addon solo lee y aconseja. Nunca envía ni recoge nada por su cuenta.
 | `/mw` | abre o cierra la ventana del correo |
 | `/mw stacks` | muestra qué pilas conviene juntar, con un solo plan para todos los personajes: quién envía qué a quién y en qué orden conectarse. El menú bajo el título o un clic en una fila muestra un solo personaje. También cuenta los huecos libres, para que no reúna las cosas un personaje con las bolsas llenas |
 | `/mw craft` | muestra qué puede fabricar cada personaje con los materiales de todos juntos y qué le falta a una receta. Conéctate una vez con cada personaje para que el addon conozca sus recetas |
+| `/mw storage Name` | quién se lleva lo que no cabe en otro sitio. Sin ajuste es el personaje con más huecos libres en las bolsas, `off` lo desactiva. Lo que tampoco cabe allí se aconseja dejarlo en el correo |
 | `/mw chat` | muestra el correo en el chat |
 | `/mw lang cz` | idioma de la ventana: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` o `tw` |
 | `/mw days 10` | avisa con 10 días de antelación |

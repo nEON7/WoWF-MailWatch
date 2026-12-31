@@ -14,7 +14,7 @@ The addon only reads and advises. It never sends or collects anything by itself.
 
 1. Copy the `MailWatch` folder to `World of Warcraft\_forever_\Interface\AddOns\`.
 2. Type `/reload` in game or restart the game.
-3. Open the mailbox once on every character, and the bank too if you want stack suggestions.
+3. Open the mailbox once on every character. The bank is optional: what is in it counts as crafting material.
 
 ## Commands
 
@@ -23,6 +23,7 @@ The addon only reads and advises. It never sends or collects anything by itself.
 | `/mw` | opens or closes the mail window |
 | `/mw stacks` | shows which stacks are worth merging, with one plan for all characters: who sends what to whom and in which order to log in. The menu under the title, or a click on a row, shows a single character. It also counts free bag slots, so a character with full bags is not chosen to collect |
 | `/mw craft` | shows what each character can craft from the materials of all characters together, and what a recipe is missing. Log in once on every character so the addon learns its recipes |
+| `/mw storage Name` | who takes the items that fit nowhere else. Without a setting it is the character with the most free bag slots, `off` turns it off. What does not fit even there is marked to be left in the mail |
 | `/mw chat` | lists the mail in chat |
 | `/mw lang cz` | window language: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` or `tw` |
 | `/mw days 10` | warns 10 days ahead |

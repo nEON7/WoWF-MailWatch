@@ -14,7 +14,7 @@ Addon iba číta a radí. Nič sám neposiela ani nevyberá.
 
 1. Skopíruj priečinok `MailWatch` do `World of Warcraft\_forever_\Interface\AddOns\`.
 2. V hre zadaj `/reload` alebo hru spusti znova.
-3. Na každej postave raz otvor poštovú schránku, a ak chceš rady so stackmi, aj banku.
+3. Na každej postave raz otvor poštovú schránku. Banka je nepovinná: čo je v nej, sa počíta ako surovina na výrobu.
 
 ## Príkazy
 
@@ -23,6 +23,7 @@ Addon iba číta a radí. Nič sám neposiela ani nevyberá.
 | `/mw` | otvorí alebo zavrie okno s poštou |
 | `/mw stacks` | čo sa oplatí spojiť do stackov, s jedným plánom pre všetky postavy: kto komu čo pošle a v akom poradí sa prihlasovať. Ponuka pod nadpisom alebo kliknutie na riadok ukáže jednu postavu. Počíta aj s voľným miestom v taškách, takže zber nedostane postava s plnými taškami |
 | `/mw craft` | čo ktorá postava vyrobí zo surovín všetkých postáv dokopy a čo k receptu chýba. Na každej postave sa raz prihlás, aby addon spoznal jej recepty |
+| `/mw storage Name` | kto si vezme veci, ktoré sa inam nezmestia. Bez nastavenia je to postava s najviac voľnými miestami v taškách, `off` to vypne. Čo sa nezmestí ani tam, to plán poradí nechať v pošte |
 | `/mw chat` | vypíše poštu do chatu |
 | `/mw lang cz` | jazyk okna: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` alebo `tw` |
 | `/mw days 10` | varuje 10 dní vopred |

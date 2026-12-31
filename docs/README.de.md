@@ -14,7 +14,7 @@ Das Addon liest und berät nur. Es verschickt oder entnimmt nie etwas von selbst
 
 1. Kopiere den Ordner `MailWatch` nach `World of Warcraft\_forever_\Interface\AddOns\`.
 2. Gib im Spiel `/reload` ein oder starte das Spiel neu.
-3. Öffne mit jedem Charakter einmal den Briefkasten und für Stapelvorschläge auch die Bank.
+3. Öffne mit jedem Charakter einmal den Briefkasten. Die Bank ist optional: ihr Inhalt zählt als Material zum Herstellen.
 
 ## Befehle
 
@@ -23,6 +23,7 @@ Das Addon liest und berät nur. Es verschickt oder entnimmt nie etwas von selbst
 | `/mw` | öffnet oder schließt das Postfenster |
 | `/mw stacks` | zeigt, welche Stapel sich zusammenlegen lassen, mit einem Plan für alle Charaktere: wer wem was schickt und in welcher Reihenfolge man sich einloggt. Das Menü unter dem Titel oder ein Klick auf eine Zeile zeigt einen einzelnen Charakter. Freie Taschenplätze werden mitgerechnet, damit kein Charakter mit vollen Taschen sammelt |
 | `/mw craft` | zeigt, was jeder Charakter aus den Materialien aller Charaktere herstellen kann und was einem Rezept fehlt. Logge dich einmal mit jedem Charakter ein, damit das Addon seine Rezepte kennt |
+| `/mw storage Name` | wer nimmt, was sonst nirgends hineinpasst. Ohne Einstellung ist es der Charakter mit den meisten freien Taschenplätzen, `off` schaltet es aus. Was auch dort nicht hineinpasst, soll in der Post bleiben |
 | `/mw chat` | listet die Post im Chat auf |
 | `/mw lang cz` | Sprache des Fensters: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` oder `tw` |
 | `/mw days 10` | warnt 10 Tage im Voraus |

@@ -23,6 +23,7 @@ POUŽITÍ
                     Plán je jeden pro všechny postavy: nahoře je pořadí přihlášení, pod ním věci.
                     Kliknutí na řádek nebo nabídka pod nadpisem ukáže kroky jedné postavy.
 - /mw craft         co která postava vyrobí ze surovin všech postav (nebo tlačítko "Crafting")
+- /mw storage Jmeno skladová postava pro věci, které se jinam nevejdou (auto = kdo má nejvíc místa, off = vypnout)
 - Výška okna se řídí obsahem. Tažením za pravý dolní roh nastavíš vlastní velikost,
   pravé tlačítko na rohu vrátí automatickou.
 - Okno jde přetáhnout myší a zavřít Escapem; najetí na řádek ukáže celý obsah.
@@ -42,11 +43,15 @@ JAZYK (od verze 1.7)
 
 SPOJOVÁNÍ STACKŮ (od verze 1.6)
 - Addon si pamatuje i tašky (samy, při každé změně) a banku (když ji otevřeš).
-- Hledá načaté stacky stejné věci na všech postavách: v taškách, bance i poště.
+- Hledá načaté stacky stejné věci na všech postavách: v taškách a poště.
+  Banku plán nechává na pokoji, nemusíš do ní chodit. Věci v ní se počítají jen do výroby.
 - Plné stacky nechává být. Kdo bude sbírat, vybírá podle pořadí: vejde se mu to do tašek,
   co nejmíň přihlášení, má pro věc využití v profesi, co nejmíň dopisů.
 - "free slots: 4, needs: 9" = volná místa v taškách a kolik jich sběr potřebuje. Červeně,
-  když se to nevejde: vybírej poštu po částech. Volná místa zná až po přihlášení s verzí 1.9.
+  když se to nevejde. Volná místa zná až po přihlášení s verzí 1.9.
+- Co se nevejde, jde skladové postavě (storage), té ale nechá 4 místa volná. Když není místo
+  ani tam, plán napíše "no room, leave it": nech to v poště, do vypršení nic nezabírá.
+- Dole je, kolik míst by zabralo vybrání celé pošty, když se do tašek nevejde.
 - "saves N" = kolik slotů ušetříš. "send N from your bags" = tolik můžeš poslat hned;
   tyhle řádky jsou nahoře. Najetí myší ukáže, kde co leží.
 - Vynechává soulbound věci, dobírky a postavy jiné frakce nebo jiného realmu.

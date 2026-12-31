@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10
+
+The plan never overfills bags with a known number of free slots. Items that do not fit go to a storage character (the one with the most free slots, or `/mw storage Name`), and when even that is full, the plan says to leave them in the mail and when that mail expires. The window also shows how many slots a full mailbox would take. The bank is no longer a part of the merging plan, so nobody has to go there; its contents still count as crafting materials.
+
 ## 1.9
 
 The merging plan knows how many free bag slots each character has and avoids collecting where it would not fit; the window shows free and needed slots. New Crafting view: what each character can make from the materials of all characters together, and what is missing. Log in once on every character so the addon learns its free slots and recipes.
