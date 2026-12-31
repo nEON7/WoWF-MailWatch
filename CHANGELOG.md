@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17
+
+With the bank counted in, a character with full bags but room in the bank stays the storage character. Before, another character took over and the buttons at the mailbox and the bank disappeared.
+
 ## 1.16
 
 At the bank, the storage character gets a button that puts away trade goods and everything it took out of the mail for storage. Its own food, potions and gear stay in the bags.

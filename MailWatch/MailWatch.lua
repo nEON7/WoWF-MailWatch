@@ -403,12 +403,22 @@ local function storageKey()
   local function room(key)
     local c = d.chars[key or ""]
     if c and c.realm == mine.realm and (not c.faction or not mine.faction or c.faction == mine.faction)
-      and (c.free or 0) > RESERVE then return c.free end
+      then
+      -- full bags do not matter while there is room in the bank to empty them into
+      local bank = d.useBank and c.bankFree or 0
+      if (c.free or 0) + bank > RESERVE then return (c.free or 0) + bank, bank > RESERVE end
+    end
   end
-  if room(d.storageLast) then return d.storageLast end
+  local lastRoom, lastBank = room(d.storageLast)
+  local banked = false                     -- a bank with room beats a storage without one
+  for key in pairs(d.chars) do banked = banked or select(2, room(key)) or false end
+  if lastRoom and (lastBank or not banked) then return d.storageLast end
   for key in pairs(d.chars) do
-    local n = room(key)
-    if n and (not best or n > room(best) or n == room(best) and key < best) then best = key end
+    local n, bank = room(key)
+    if n and (bank or not banked) then
+      local top = best and room(best)
+      if not best or n > top or n == top and key < best then best = key end
+    end
   end
   d.storageLast = best
   return best
