@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19
+
+With the bank counted in, the Stacks view says what stays in the mail and why: the storage character has no room, or the owner crafts with it.
+
 ## 1.18
 
 The button offers to send a letter only when the attachments really are in it. Attachments the game did not take are tried again, and after closing the mailbox the letter is written again.

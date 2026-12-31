@@ -897,12 +897,19 @@ end
 
 -- With the bank counted in: what to move there from mailboxes that do not fit into the
 -- bags, soonest expiring first. Left out is what the plan already deals with and what the
--- owner crafts with. Returns charKey -> { { id, link, n, exp }, ..., slots = N }
+-- owner crafts with. Returns charKey -> { { id, link, n, exp }, ..., slots = N } and what is
+-- left in the mail: charKey -> { full = no room in the storage, craft = used there, each a list with slots }
 local function bankMoves(groups, plan)
   local chars, key = db().chars, storageKey()
   local c = key and chars[key]
   if not db().useBank or not c or not c.bankFree then return {} end
-  local mail, planned, all, out = waiting(), {}, {}, {}
+  local mail, planned, all, out, left = waiting(), {}, {}, {}, {}
+  local function leave(why, from, w, n)
+    left[from] = left[from] or { full = { slots = 0 }, craft = { slots = 0 } }
+    local list = left[from][why]
+    list.slots = list.slots + math.ceil(n / w.max)
+    list[#list + 1] = { id = w.id, link = w.link, n = n }
+  end
   local slots, crafters = mailSlots(mail), recipeUsers()
   for _, g in ipairs(groups) do
     for _, m in ipairs(g.moves) do planned[m.from.key .. g.id] = true end
@@ -913,7 +920,8 @@ local function bankMoves(groups, plan)
     if from ~= key and f and f.free and slots[from] > f.free and f.realm == c.realm and f.faction == c.faction then
       for id, w in pairs(items) do
         local n = planned[from .. id] and w.full or w.n
-        if n > 0 and not (crafters[id] and crafters[id][from]) then
+        if n > 0 and crafters[id] and crafters[id][from] then leave("craft", from, w, n)
+        elseif n > 0 then
           all[#all + 1] = { from = from, id = id, link = w.link, max = w.max, n = n, exp = w.exp }
         end
       end
@@ -927,7 +935,8 @@ local function bankMoves(groups, plan)
   local room = c.bankFree + math.max(0, (c.free or 0) - RESERVE) - math.max(0, plan.chars[key] and plan.chars[key].need or 0)
     - (slots[key] or 0)                    -- what already waits in its mailbox or is on the way
   for _, m in ipairs(all) do
-    local take = math.min(math.ceil(m.n / m.max), room)
+    local take = math.max(0, math.min(math.ceil(m.n / m.max), room))
+    if m.n > take * m.max then leave("full", m.from, m, m.n - take * m.max) end
     if take > 0 then
       room = room - take
       m.n = math.min(m.n, take * m.max)
@@ -936,7 +945,10 @@ local function bankMoves(groups, plan)
       table.insert(out[m.from], m)
     end
   end
-  return out
+  for _, l in pairs(left) do
+    table.sort(l.craft, function(a, b) return a.id < b.id end)
+  end
+  return out, left
 end
 
 -- "free slots: 4, needs: 9", red when it does not fit
@@ -954,7 +966,8 @@ local function buildStackLines(who)
   local groups, plan = findMerges()
   local out, chars = {}, db().chars
   local store = storageKey()
-  local moves = bankMoves(groups, plan)
+  local moves, left = bankMoves(groups, plan)
+  left = left or {}
   local moveTitle = "|cffffd100" .. L("Move to the bank of %s:", store and chars[store].name or "") .. "|r"
   if store and chars[store].bankFree then
     out[1] = { entry = { toggle = true }, text = (db().useBank and "|cff40ff40[x]|r " or GREY .. "[  ]|r ")
@@ -971,9 +984,20 @@ local function buildStackLines(who)
         .. ", " .. L("letters: %d", math.ceil(moves[key].slots / MAX_SEND)) }
     end
   end
+  local function leftRows(key)             -- why the rest is not offered anywhere
+    for _, why in ipairs(left[key] and { "full", "craft" } or {}) do
+      local list, names = left[key][why], {}
+      for _, m in ipairs(list) do names[#names + 1] = withCount(m.link, m.n) end
+      if #names > 0 then
+        out[#out + 1] = { entry = { char = false }, text = GREY .. (why == "full"
+          and L("Stays in the mail, %s has no room (stacks: %d):", chars[store].name, list.slots)
+          or L("Stays in the mail for crafting here (stacks: %d):", list.slots)) .. "|r " .. table.concat(names, ", ") }
+      end
+    end
+  end
   if who then
     local p = plan.chars[who]
-    if not p and not moves[who] and not (who == store and next(moves)) then
+    if not p and not moves[who] and not left[who] and not (who == store and next(moves)) then
       out[#out + 1] = { text = L("Nothing here."), entry = { char = false } }
       return out
     end
@@ -1013,6 +1037,7 @@ local function buildStackLines(who)
         out[#out + 1] = { entry = { merge = m.g }, text = "   " .. m.g.link .. " " .. placesText(m.owner, m.g.max) .. stayText({ m.owner }) }
       end
     end
+    leftRows(who)
     return out
   end
 
@@ -1041,6 +1066,16 @@ local function buildStackLines(who)
   end
   if next(slots) then
     out[#out + 1] = { text = GREY .. L("Slots needed to take out all mail: ") .. sortedNames(slots) .. "|r" }
+  end
+  for _, why in ipairs({ "full", "craft" }) do
+    local names = {}
+    for key, l in pairs(left) do
+      if l[why].slots > 0 then names[key] = chars[key].name .. " " .. l[why].slots end
+    end
+    if next(names) then
+      out[#out + 1] = { text = GREY .. (why == "full" and L("Stacks that stay in the mail, %s has no room: ", chars[store].name)
+        or L("Stacks that stay in the mail for crafting: ")) .. sortedNames(names) .. "|r" }
+    end
   end
   local missing, unknown = {}, {}
   for key, c in pairs(chars) do
@@ -2042,7 +2077,8 @@ end
 local function openWith()
   if not db().openWith or win and win:IsShown() then return end
   local groups, plan = findMerges()
-  state.who = (plan.chars[myKey] or bankMoves(groups, plan)[myKey]) and myKey or false
+  local moves, left = bankMoves(groups, plan)
+  state.who = (plan.chars[myKey] or moves[myKey] or left and left[myKey]) and myKey or false
   showWindow("stacks")
   win.auto = true
 end
