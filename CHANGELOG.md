@@ -4,6 +4,18 @@
 
 The search has a row of its own with a label, so that it is easy to find.
 
+What is new since 1.6:
+
+- One merging plan for all characters: who sends what to whom and in which order to log in. It counts free bag slots, so nobody collects what would not fit.
+- A storage character takes what does not fit elsewhere. Its bank can be counted in with a switch (off by default).
+- A button under the window does the work at the mailbox, one click for each step: take the items of one letter out of the mail and stack them, write the letter, send it. The storage character gets a button that empties its mailbox and one that puts things into the bank.
+- The Crafting view shows what each character can make from the materials of all characters together, and what is missing.
+- Search: who has an item and where - bags, bank, mail or on the way.
+- The window can open together with the mailbox and the bank (off by default).
+- The window speaks 13 languages.
+
+Log in once on every character so the addon learns its bags and recipes.
+
 ## 1.20
 
 A search box at the bottom of the window (or `/mw find linen`) shows who has an item and where: bags, bank, mail or on the way. Gear and soulbound items show up after each character logs in once.
