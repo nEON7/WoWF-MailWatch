@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16
+
+At the bank, the storage character gets a button that puts away trade goods and everything it took out of the mail for storage. Its own food, potions and gear stay in the bags.
+
 ## 1.15
 
 A checkbox at the bottom of the window (off by default) opens MailWatch together with the mailbox and the bank, and closes it with them again. At the mailbox, the storage character gets a button that takes out as much mail as fits into the bags.

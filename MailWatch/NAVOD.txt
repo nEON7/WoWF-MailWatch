@@ -67,7 +67,8 @@ SPOJOVÁNÍ STACKŮ (od verze 1.6)
   2. klik "Write the letter" připraví dopis, 3. klik "Send the letter" ho odešle (před ním si ho můžeš prohlédnout).
   Pak tlačítko nabídne další dopis. Najetí myší ukáže, co v něm bude; pravé tlačítko ho zahodí.
 - Skladové postavě tlačítko nabídne "Take out the mail": vybere tolik, kolik se vejde (1 místo
-  nechá volné). Ulož věci do banky a klikni znovu.
+  nechá volné). U banky pak tlačítko "Put into the bank" uloží suroviny
+  a všechno, co takhle vybrala z pošty; její vlastní jídlo, lektvary a výbavu nechá v taškách.
 - Samo od sebe nic nevybírá ani neposílá.
 
 VÝROBA (od verze 1.9)

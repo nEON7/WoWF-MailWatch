@@ -1522,9 +1522,9 @@ local job                                 -- running only between a click and th
 
 local function mailOpen() return MailFrame and MailFrame:IsShown() end
 
-local function bagStacks(id)
+local function bagStacks(id, containers)
   local out = {}
-  for _, bag in ipairs(bagIDs) do
+  for _, bag in ipairs(containers or bagIDs) do
     for slot = 1, GetSlots(bag) or 0 do
       local item, _, count, bound, locked = slotItem(bag, slot)
       if item == id and not bound then out[#out + 1] = { bag = bag, slot = slot, n = count or 1, locked = locked } end
@@ -1669,6 +1669,11 @@ local function jobStep()
     for _, stack in ipairs(bagStacks(item.id)) do fits = fits or stack.n + count <= item.max end
     if not fits then return endJob(true) end
     if other then item.left = item.left - count end
+    local c = db().chars[myKey]
+    if not c.batch.to and myKey == storageKey() then
+      c.fromMail = c.fromMail or {}        -- these belong to the bank, whatever they are
+      c.fromMail[item.id] = true
+    end
     job.waitFor = { id = item.id, total = bagTotal(item.id) + count, since = GetTime() }
     return TakeInboxItem(i, j)
   end
@@ -1690,6 +1695,87 @@ local function jobStep()
     end
   end
   endJob(true)
+end
+
+-- ---- The storage character at the bank ----
+
+-- Trade goods, reagents, gems, recipes and miscellaneous go to the bank by themselves, food,
+-- potions, gear, ammunition and quest items only if they came out of the mail as storage
+local STORED = { [3] = true, [5] = true, [7] = true, [8] = true, [9] = true, [16] = true }
+local function toStore()
+  local c = db().chars[myKey]
+  local instant = C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
+  local ids, out, stacks, here = {}, {}, 0, {}
+  for _, bag in ipairs(bagIDs) do
+    for slot = 1, GetSlots(bag) or 0 do
+      local id, _, _, bound = slotItem(bag, slot)
+      if id and not bound then
+        here[id] = true
+        if c.fromMail and c.fromMail[id] or instant and STORED[select(6, instant(id)) or -1] then
+          stacks = stacks + 1
+          if not ids[id] then ids[id] = true; out[#out + 1] = id end
+        end
+      end
+    end
+  end
+  for id in pairs(c.fromMail or {}) do if not here[id] then c.fromMail[id] = nil end end
+  table.sort(out)
+  return out, stacks
+end
+
+-- where a stack goes: onto a partial stack in the bank, or into an empty slot
+local function bankSlot(id)
+  local info = db().items[id]
+  local max = info and info.max or maxStack(id) or 1
+  for _, stack in ipairs(bagStacks(id, bankIDs)) do
+    if not stack.locked and stack.n < max then return stack.bag, stack.slot end
+  end
+  for _, bag in ipairs(bankIDs) do
+    local free, family = C_Container.GetContainerNumFreeSlots(bag)
+    if (free or 0) > 0 and (family or 0) == 0 then
+      for slot = 1, GetSlots(bag) or 0 do
+        if not slotItem(bag, slot) then return bag, slot end
+      end
+    end
+  end
+end
+
+local function endStore()
+  job = nil
+  scanBags()
+  if win and win:IsShown() then showWindow(view, true) end
+end
+
+local function storeStep()
+  if not job then return end
+  local this = job
+  C_Timer.After(0.2, function() if job == this then storeStep() end end)
+  if not bankOpen or GetCursorInfo() then return endStore() end
+  for _, containers in ipairs({ bagIDs, bankIDs }) do
+    for _, id in ipairs(job.ids) do
+      for _, stack in ipairs(bagStacks(id, containers)) do
+        if stack.locked then               -- the last move is not finished yet
+          job.locked = job.locked + 1
+          if job.locked > 25 then endStore() end
+          return
+        end
+      end
+    end
+  end
+  job.locked, job.moves = 0, job.moves + 1
+  if job.moves > 300 then return endStore() end
+  for _, id in ipairs(job.ids) do
+    local stack = bagStacks(id)[1]
+    if stack then
+      local bag, slot = bankSlot(id)
+      if bag then
+        C_Container.PickupContainerItem(stack.bag, stack.slot)
+        C_Container.PickupContainerItem(bag, slot)
+        return
+      end
+    end
+  end
+  endStore()
 end
 
 local function fillLetter(batch)
@@ -1745,6 +1831,14 @@ local sentAt                              -- waiting for the server to take the 
 local function actionClick(_, button)
   local c = db().chars[myKey]
   hideTip()
+  if bankOpen and not mailOpen() then
+    if button == "RightButton" then job = nil
+    elseif not job then
+      job = { ids = toStore(), moves = 0, locked = 0 }
+      storeStep()
+    end
+    return updateAction()
+  end
   if button == "RightButton" then
     job, c.batch, sentAt = nil, nil, nil
   elseif job or sentAt or not mailOpen() then
@@ -1769,6 +1863,16 @@ end
 function updateAction()
   if not win then return end
   local c = db().chars[myKey]
+  if view == "stacks" and bankOpen and not mailOpen() and C_Container and C_Container.PickupContainerItem then
+    local ids, stacks = toStore()
+    if myKey ~= storageKey() or stacks == 0 then return win.action:Hide() end
+    local room = false
+    for _, id in ipairs(ids) do room = room or bankSlot(id) ~= nil end
+    setFont(win.action.text, "GameFontNormal")
+    win.action.text:SetText(job and L("Working...") or room and L("Put into the bank: %d", stacks) or L("The bank is full"))
+    win.action:SetEnabled(not job and room)
+    return win.action:Show()
+  end
   if view ~= "stacks" or not mailOpen() or not (C_Container and C_Container.PickupContainerItem) then return win.action:Hide() end
   local batch = c.batch or nextBatch()
   if not batch then return win.action:Hide() end
@@ -1788,6 +1892,16 @@ function updateAction()
 end
 
 local function actionTooltip(self)
+  if bankOpen and not mailOpen() then
+    openTip(self, "ANCHOR_TOP")
+    tip:AddLine(self.text:GetText())
+    for _, id in ipairs((toStore())) do
+      local n = 0
+      for _, stack in ipairs(bagStacks(id)) do n = n + stack.n end
+      tip:AddLine(itemName(id) .. " x" .. n, 1, 1, 1)
+    end
+    return showTip()
+  end
   local batch = db().chars[myKey].batch or nextBatch()
   if not batch then return end
   openTip(self, "ANCHOR_TOP")
@@ -1925,6 +2039,7 @@ f:SetScript("OnEvent", function(_, event)
     C_Timer.After(1, readRecipes)
   elseif event == "BANKFRAME_CLOSED" then
     bankOpen = nil
+    updateAction()
     closeWith()
   elseif event == "BAG_UPDATE_DELAYED" or event == "BANKFRAME_OPENED" or event == "PLAYERBANKSLOTS_CHANGED" then
     if event == "BANKFRAME_OPENED" then bankOpen = true end
