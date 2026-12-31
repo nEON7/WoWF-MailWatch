@@ -86,3 +86,7 @@ ren "LICENCE2\SavedVariables_zaloha" SavedVariables
 ```
 
 > **Pozor:** odkaz odstraňuj jen přes `rmdir` **bez** `/S`. Rekurzivní mazání by mohlo smazat data hlavní licence.
+
+## Licence
+
+Zdarma pod licencí [MIT](LICENSE). Addon můžeš používat, upravovat i šířit dál, jen u něj zachovej uvedení autora a zdroje: **nEON7**, https://github.com/nEON7/MailWatch.
