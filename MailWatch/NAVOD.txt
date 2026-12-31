@@ -22,6 +22,7 @@ POUŽITÍ
 - /mw stacks        co se vyplatí spojit do stacků (nebo tlačítko "Stacks" v okně)
                     Plán je jeden pro všechny postavy: nahoře je pořadí přihlášení, pod ním věci.
                     Kliknutí na řádek nebo nabídka pod nadpisem ukáže kroky jedné postavy.
+- /mw craft         co která postava vyrobí ze surovin všech postav (nebo tlačítko "Crafting")
 - Výška okna se řídí obsahem. Tažením za pravý dolní roh nastavíš vlastní velikost,
   pravé tlačítko na rohu vrátí automatickou.
 - Okno jde přetáhnout myší a zavřít Escapem; najetí na řádek ukáže celý obsah.
@@ -31,7 +32,7 @@ POUŽITÍ
 - Sleduje jen poštu s předměty, penězi nebo dobírkou (COD).
 
 JAZYK (od verze 1.7)
-- Nabídka jazyků je nahoře v okně vedle tlačítka "Stacks". Při prvním spuštění se DE, ES,
+- Nabídka jazyků je nahoře v okně. Při prvním spuštění se DE, ES,
   FR, IT a PT zvolí samy podle jazyka hry, jinak angličtina. Ruština, korejština a čínština
   jsou jen v klientech v těchto jazycích. CZ, SK a PL si vyber ručně.
 - Názvy předmětů zůstávají v jazyce hry. V chatu jsou CZ, SK a PL bez diakritiky.
@@ -42,11 +43,20 @@ JAZYK (od verze 1.7)
 SPOJOVÁNÍ STACKŮ (od verze 1.6)
 - Addon si pamatuje i tašky (samy, při každé změně) a banku (když ji otevřeš).
 - Hledá načaté stacky stejné věci na všech postavách: v taškách, bance i poště.
-- Navrhne postavu, která má té věci nejvíc a zároveň načatý stack. Plné stacky nechává být.
+- Plné stacky nechává být. Kdo bude sbírat, vybírá podle pořadí: vejde se mu to do tašek,
+  co nejmíň přihlášení, má pro věc využití v profesi, co nejmíň dopisů.
+- "free slots: 4, needs: 9" = volná místa v taškách a kolik jich sběr potřebuje. Červeně,
+  když se to nevejde: vybírej poštu po částech. Volná místa zná až po přihlášení s verzí 1.9.
 - "saves N" = kolik slotů ušetříš. "send N from your bags" = tolik můžeš poslat hned;
   tyhle řádky jsou nahoře. Najetí myší ukáže, kde co leží.
 - Vynechává soulbound věci, dobírky a postavy jiné frakce nebo jiného realmu.
 - Jen radí, nic neposílá.
+
+VÝROBA (od verze 1.9)
+- Recepty si addon přečte sám pár vteřin po přihlášení, takže se na každé postavě jednou přihlas.
+- Číslo u receptu = kolik kusů vyjde ze surovin všech postav dohromady, "here" = kolik z vlastních.
+- Každý recept se počítá zvlášť, jako by se nic jiného nevyrábělo.
+- Najetí myší ukáže suroviny a kdo je má. U jedné postavy vidíš i recepty, kterým chybí jedna surovina.
 
 BARVY
 - červená: méně než 2 dny

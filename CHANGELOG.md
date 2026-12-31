@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9
+
+The merging plan knows how many free bag slots each character has and avoids collecting where it would not fit; the window shows free and needed slots. New Crafting view: what each character can make from the materials of all characters together, and what is missing. Log in once on every character so the addon learns its free slots and recipes.
+
 ## 1.8
 
 One merging plan for all characters: the collectors are chosen so that you need the fewest logins and letters, and the window lists the order in which to log in. Use the menu under the title, or click a row, to see the mail and the steps of a single character.

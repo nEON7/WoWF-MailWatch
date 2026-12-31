@@ -1,6 +1,7 @@
 -- MailWatch: remembers mail with items/money on every character and
 -- warns on login before any of it expires. Also remembers bags and bank and
 -- suggests which partial stacks are worth merging, and on which character.
+-- Shows what the characters can craft from everything they have together.
 
 local _, ns = ...
 
@@ -161,9 +162,23 @@ local function scanContainers(ids)
   if slots > 0 then return out end
 end
 
+-- Empty slots that take any item, so without quivers, herb bags and the reagent bag
+local function freeSlots()
+  local get = C_Container and C_Container.GetContainerNumFreeSlots or GetContainerNumFreeSlots
+  if not get then return end
+  local free, slots = 0, 0
+  for bag = 0, NUM_BAG_SLOTS or 4 do
+    local n, family = get(bag)
+    slots = slots + (GetSlots(bag) or 0)
+    if (family or 0) == 0 then free = free + (n or 0) end
+  end
+  if slots > 0 then return free end
+end
+
 local bankOpen
 local function scanBags()
   local c = db().chars[myKey]
+  c.free = freeSlots() or c.free
   c.bags = scanContainers(bagIDs) or c.bags
   if bankOpen then c.bank = scanContainers(bankIDs) or c.bank end
 end
@@ -274,6 +289,88 @@ local function buildLines(warnOnly, who)
   return out
 end
 
+-- ---- Recipes ------------------------------------------------------------
+
+local users                               -- itemID -> { [charKey] = true }, who crafts with it
+
+-- { id, name, made, reagents = { { ids = { itemID, ... }, n = count }, ... } }, from the game itself
+local recipes = {}
+local function recipeInfo(id)
+  if recipes[id] ~= nil then return recipes[id] end
+  local get = C_TradeSkillUI and C_TradeSkillUI.GetRecipeSchematic
+  if not get then return false end
+  local ok, s = pcall(get, id, false)
+  if not ok or type(s) ~= "table" or type(s.reagentSlotSchematics) ~= "table" then return false end
+  local r = { id = id, name = s.name, made = tonumber(s.quantityMin) or 1, reagents = {} }
+  for _, slot in ipairs(s.reagentSlotSchematics) do
+    if slot.required ~= false and (slot.quantityRequired or 0) > 0 then
+      local ids = {}
+      for _, reagent in ipairs(slot.reagents or {}) do
+        if reagent.itemID then ids[#ids + 1] = reagent.itemID end
+      end
+      if #ids == 0 then return false end   -- needs something that cannot be counted
+      r.reagents[#r.reagents + 1] = { ids = ids, n = slot.quantityRequired }
+    end
+  end
+  recipes[id] = #r.reagents > 0 and r.name and r or false   -- gathering skills use up nothing
+  return recipes[id]
+end
+
+-- The game has no list of known recipes while the profession window is closed, but it does
+-- tell whether a spell is known and whether that spell is a recipe. So ask for every ID
+-- in the ranges the game uses, a small part in each frame.
+local RANGES = { { 1, 60000 }, { 400000, 480000 }, { 1200000, 1340000 } }
+local PER_FRAME = 4000
+local SKILLS = { 40, 129, 142, 164, 165, 171, 185, 186, 197, 202, 333 }   -- professions that make things
+local scanning
+local function scanRecipes(done)
+  if scanning or not IsPlayerSpell or not (C_TradeSkillUI and C_TradeSkillUI.GetRecipeSchematic) then return end
+  scanning = true
+  local list, range, id = {}, 1, RANGES[1][1]
+  local function step()
+    for _ = 1, PER_FRAME do
+      if id > RANGES[range][2] then
+        range = range + 1
+        if not RANGES[range] then
+          scanning = nil
+          local c = db().chars[myKey]
+          if #list > 0 or not c.recipes then c.recipes = list end
+          c.skills = {}
+          local get = C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID
+          for _, line in ipairs(SKILLS) do
+            local ok, skill = pcall(get or error, line)
+            if ok and type(skill) == "table" and (skill.rank or 0) > 0 then c.skills[line] = skill.rank end
+          end
+          users = nil
+          return done()
+        end
+        id = RANGES[range][1]
+      end
+      if IsPlayerSpell(id) and recipeInfo(id) then list[#list + 1] = id end
+      id = id + 1
+    end
+    C_Timer.After(0, step)
+  end
+  step()
+end
+
+local function recipeUsers()
+  if users then return users end
+  users = {}
+  for key, c in pairs(db().chars) do
+    for _, id in ipairs(c.recipes or {}) do
+      local r = recipeInfo(id)
+      for _, reagent in ipairs(r and r.reagents or {}) do
+        for _, item in ipairs(reagent.ids) do
+          users[item] = users[item] or {}
+          users[item][key] = true
+        end
+      end
+    end
+  end
+  return users
+end
+
 -- ---- Stack merging ------------------------------------------------------
 
 local PLACES = { "bags", "bank", "mail" }
@@ -281,8 +378,10 @@ local PLACES = { "bags", "bank", "mail" }
 -- ---- One plan for all characters ----
 -- Every character first merges its own partial stacks, so of each item at most one
 -- stack per character (the rest that does not fill a stack) has to travel. The slots
--- saved do not depend on who collects the item, so the collectors are chosen to need
--- the fewest logins, then the fewest letters, then the fewest attachments.
+-- saved do not depend on who collects the item, so the collectors are chosen to have
+-- enough room in their bags, then to need the fewest logins, then to have a use for the
+-- item in their professions, then to need the fewest letters and attachments.
+local COST_ROOM, COST_LOGIN, COST_USELESS, COST_LETTER = 1e10, 1e8, 1e5, 1e3
 
 -- Who sends item g when owner t collects it: { { from = owner, n = count }, ... }
 local function movesTo(g, t)
@@ -299,6 +398,27 @@ local function movesTo(g, t)
   local out = {}
   for _, m in ipairs(movers) do if not m.skip then out[#out + 1] = m end end
   g.moves_[t.key] = out
+  return out
+end
+
+-- How the number of used bag slots changes for each owner of g when t collects it. The
+-- mail is taken out into the bags, so stacks that wait in the bank do not help here.
+local function slotsTo(g, t)
+  if g.slots_[t.key] then return g.slots_[t.key] end
+  local sent, incoming, out = {}, 0, {}
+  for _, m in ipairs(g.travels and movesTo(g, t) or {}) do
+    sent[m.from.key] = m.n
+    incoming = incoming + m.n
+  end
+  for _, o in ipairs(g.owners) do
+    local gets = o == t and incoming or 0
+    if gets > 0 or sent[o.key] or o.merges then
+      local n = math.max(0, o.loose - (sent[o.key] or 0)) + gets
+      local change = math.ceil(n / g.max) - o.bagStacks
+      if change ~= 0 then out[#out + 1] = { key = o.key, n = change } end
+    end
+  end
+  g.slots_[t.key] = out
   return out
 end
 
@@ -341,15 +461,18 @@ end
 -- What a set of collectors costs. Changing one item only touches its own letters;
 -- the login count depends just on who writes to whom, so it is remembered.
 local function newScore(groups, targets, logins)
-  local score = { edges = {}, visits = {}, links = {}, attached = 0 }
-  local edges, visits = score.edges, score.visits
+  local score = { edges = {}, visits = {}, need = {}, attached = 0, useless = 0 }
+  local edges, visits, need = score.edges, score.visits, score.need
+  local chars = db().chars
   logins = logins or {}
   local always = {}
   for _, g in ipairs(groups) do
     for _, o in ipairs(g.owners) do if o.merges then always[o.key] = true; visits[o.key] = true end end
   end
   function score.move(g, t, by)             -- by = 1 adds the letters of an item, -1 removes them
+    for _, s in ipairs(slotsTo(g, t)) do need[s.key] = (need[s.key] or 0) + s.n * by end
     if not g.travels then return end
+    if g.useful and not g.useful[t.key] then score.useless = score.useless + by end
     for _, m in ipairs(movesTo(g, t)) do
       local from = m.from.key
       edges[from] = edges[from] or {}
@@ -368,7 +491,11 @@ local function newScore(groups, targets, logins)
     return route(edges, visits)
   end
   function score.cost()
-    local letters, parts = 0, {}
+    local letters, parts, over = 0, {}, 0
+    for key, n in pairs(need) do
+      local free = chars[key].free         -- nil = not seen yet, do not hold it against anybody
+      if free and n > free then over = over + n - free end
+    end
     for from, tos in pairs(edges) do
       for to, n in pairs(tos) do
         letters = letters + math.ceil(n / MAX_SEND)
@@ -378,7 +505,8 @@ local function newScore(groups, targets, logins)
     table.sort(parts)
     local id = table.concat(parts, "|")
     logins[id] = logins[id] or #score.order()
-    return logins[id] * 1000000 + letters * 1000 + score.attached
+    return over * COST_ROOM + logins[id] * COST_LOGIN + score.useless * COST_USELESS
+      + letters * COST_LETTER + score.attached
   end
   for i, g in ipairs(groups) do score.move(g, targets[i], 1) end
   return score
@@ -443,7 +571,7 @@ local function makePlan(groups)
   local plan = { cost = bestCost, order = score.order(), edges = score.edges, chars = {} }
   local targets = {}
   local function char(key)
-    plan.chars[key] = plan.chars[key] or { to = {}, from = {}, merge = {}, sending = 0 }
+    plan.chars[key] = plan.chars[key] or { to = {}, from = {}, merge = {}, sending = 0, need = score.need[key] or 0 }
     return plan.chars[key]
   end
   for i, g in ipairs(groups) do
@@ -464,12 +592,12 @@ local function makePlan(groups)
   return plan
 end
 
--- Items whose partial stacks would fit into fewer slots if put together, and the plan.
--- Full stacks stay where they are.
-local function findMerges()
+-- Everything stackable that my characters can mail to each other:
+-- itemID -> charKey -> { total, partial, bags = {}, bank = {}, mail = {} }
+local function holdings()
   local d = db()
   local mine = d.chars[myKey]
-  local all = {}     -- itemID -> charKey -> { total, partial, bags = {}, bank = {}, mail = {} }
+  local all = {}
   local function add(id, key, place, count, link)
     local c = d.chars[key]
     if not c or c.realm ~= mine.realm then return end
@@ -485,12 +613,18 @@ local function findMerges()
     all[id] = all[id] or {}
     local o = all[id][key]
     if not o then
-      o = { key = key, name = c.name, total = 0, partial = 0, stacks = 0, bags = {}, bank = {}, mail = {} }
+      o = { key = key, name = c.name, total = 0, partial = 0, stacks = 0, loose = 0, bagStacks = 0,
+        bags = {}, bank = {}, mail = {} }
       all[id][key] = o
     end
     o.total = o.total + count
     table.insert(o[place], count)
-    if count < info.max then o.partial = o.partial + count; o.stacks = o.stacks + 1 end
+    if count < info.max then
+      o.partial = o.partial + count
+      o.stacks = o.stacks + 1
+      if place ~= "bank" then o.loose = o.loose + count end          -- ends up in the bags
+      if place == "bags" then o.bagStacks = o.bagStacks + 1 end
+    end
   end
   for key, c in pairs(d.chars) do
     for _, place in ipairs({ "bags", "bank" }) do
@@ -508,7 +642,14 @@ local function findMerges()
       end
     end
   end
+  return all
+end
 
+-- Items whose partial stacks would fit into fewer slots if put together, and the plan.
+-- Full stacks stay where they are.
+local function findMerges()
+  local d = db()
+  local all, crafters = holdings(), recipeUsers()
   local out = {}
   local ids = {}
   for id in pairs(all) do ids[#ids + 1] = id end
@@ -534,7 +675,10 @@ local function findMerges()
         o.merges = o.stacks > math.ceil(o.partial / max)      -- saves a slot without any mail
         if o.rest > 0 then rests, sum = rests + 1, sum + o.rest end
       end
-      g.moves_, g.travels = {}, rests > math.ceil(sum / max)
+      g.moves_, g.slots_, g.travels = {}, {}, rests > math.ceil(sum / max)
+      for _, o in ipairs(g.owners) do       -- matters only when some of the owners can use it
+        if crafters[id] and crafters[id][o.key] then g.useful = crafters[id] end
+      end
       out[#out + 1] = g
     end
   end
@@ -590,6 +734,15 @@ local function sortedNames(set)
   return table.concat(out, ", ")
 end
 
+-- "free slots: 4, needs: 9", red when it does not fit
+local function roomText(key, p)
+  local free = db().chars[key].free
+  if not free then return "" end
+  local text = L("free slots: %d", free)
+  if p.need > 0 then text = text .. ", " .. L("needs: %d", p.need) end
+  return " " .. (p.need > free and "|cffff4040" or GREY) .. "(" .. text .. ")|r"
+end
+
 local function buildStackLines(who)
   local groups, plan = findMerges()
   local out, chars = {}, db().chars
@@ -608,7 +761,7 @@ local function buildStackLines(who)
     end
     if #p.merge > 0 then
       local from = next(p.from) and " " .. GREY .. "(" .. L("after mail from:") .. " " .. sortedNames(p.from) .. ")|r" or ""
-      out[#out + 1] = { entry = { char = false }, text = "|cffffd100" .. L("Merge here:") .. "|r" .. from }
+      out[#out + 1] = { entry = { char = false }, text = "|cffffd100" .. L("Merge here:") .. "|r" .. roomText(who, p) .. from }
       for _, m in ipairs(p.merge) do
         out[#out + 1] = { entry = { merge = m.g }, text = "   " .. m.g.link .. " " .. placesText(m.owner, m.g.max) }
       end
@@ -625,16 +778,118 @@ local function buildStackLines(who)
         if p.sending > 0 then parts[#parts + 1] = L("send: %d", p.sending) end
         if #p.merge > 0 then parts[#parts + 1] = L("merge: %d", #p.merge) end
       end
-      out[#out + 1] = { entry = { char = step.key }, text = format("%d. %s%s|r - %s", i, BLUE, chars[step.key].name, table.concat(parts, ", ")) }
+      out[#out + 1] = { entry = { char = step.key }, text = format("%d. %s%s|r - %s", i, BLUE, chars[step.key].name, table.concat(parts, ", ")) .. (step.again and "" or roomText(step.key, p)) }
     end
   end
   for _, g in ipairs(groups) do out[#out + 1] = { text = mergeText(g), entry = { merge = g } } end
   if #groups == 0 then out[1] = { text = L("Nothing to merge.") } end
-  local missing = {}
-  for _, c in pairs(chars) do if not c.bags then missing[#missing + 1] = c.name end end
-  if #missing > 0 then
-    table.sort(missing)
-    out[#out + 1] = { text = GREY .. L("Bags not seen yet (log in once): ") .. table.concat(missing, ", ") .. "|r" }
+  local missing, unknown = {}, {}
+  for key, c in pairs(chars) do
+    if not c.bags then missing[key] = c.name
+    elseif not c.free and plan.chars[key] then unknown[key] = c.name end
+  end
+  if next(missing) then
+    out[#out + 1] = { text = GREY .. L("Bags not seen yet (log in once): ") .. sortedNames(missing) .. "|r" }
+  end
+  if next(unknown) then
+    out[#out + 1] = { text = GREY .. L("Free slots not seen yet (log in once): ") .. sortedNames(unknown) .. "|r" }
+  end
+  return out
+end
+
+-- ---- Crafting -----------------------------------------------------------
+
+local function skillText(skills)
+  local get = C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillDisplayName
+  local out = {}
+  for id, skill in pairs(skills or {}) do
+    local ok, name = pcall(get or error, id)
+    if ok and type(name) == "string" and name ~= "" then out[#out + 1] = name .. " " .. skill end
+  end
+  table.sort(out)
+  return table.concat(out, ", ")
+end
+
+local function itemName(id)
+  local info = db().items[id]
+  if info and info.link then return info.link end
+  local name = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
+  if not name and C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(id) end
+  return name or "#" .. id
+end
+
+-- What a character can make from the materials of all characters. Every recipe is counted
+-- on its own, as if nothing else was made. Returns recipes that can be made and those
+-- that lack a single kind of material.
+local function craftable(key, all)
+  local can, almost = {}, {}
+  for _, id in ipairs(db().chars[key].recipes or {}) do
+    local r = recipeInfo(id)
+    if r then
+      local e = { key = key, craft = r, n = math.huge, here = math.huge, have = {} }
+      local lacking, lack = 0, nil
+      for i, reagent in ipairs(r.reagents) do
+        local total, own, owners = 0, 0, {}
+        for _, item in ipairs(reagent.ids) do
+          for k, o in pairs(all[item] or {}) do
+            total = total + o.total
+            owners[k] = (owners[k] or 0) + o.total
+            if k == key then own = own + o.total end
+          end
+        end
+        e.have[i] = { total = total, owners = owners }
+        e.n = math.min(e.n, math.floor(total / reagent.n))
+        e.here = math.min(e.here, math.floor(own / reagent.n))
+        if total < reagent.n then lacking, lack = lacking + 1, { reagent = reagent, n = reagent.n - total } end
+      end
+      if e.n > 0 then can[#can + 1] = e
+      elseif lacking == 1 and #r.reagents > 1 then e.lack = lack; almost[#almost + 1] = e end
+    end
+  end
+  local function order(a, b)
+    if a.n ~= b.n then return a.n > b.n end
+    if a.craft.name ~= b.craft.name then return a.craft.name < b.craft.name end
+    return a.craft.id < b.craft.id
+  end
+  table.sort(can, order)
+  table.sort(almost, order)
+  return can, almost
+end
+
+local FEW = 5                             -- recipes per character in the view of all characters
+local function buildCraftLines(who)
+  local all, chars = holdings(), db().chars
+  local mine, keys, unknown, out = chars[myKey], {}, {}, {}
+  for key, c in pairs(chars) do
+    local same = c.realm == mine.realm and (not c.faction or not mine.faction or c.faction == mine.faction)
+    if same and (not who or key == who) then
+      if c.recipes then keys[#keys + 1] = key else unknown[key] = c.name end
+    end
+  end
+  table.sort(keys, function(a, b) return chars[a].name < chars[b].name end)
+  for _, key in ipairs(keys) do
+    local can, almost = craftable(key, all)
+    if #can > 0 or (who and #almost > 0) then
+      out[#out + 1] = { entry = { char = key }, text = BLUE .. chars[key].name .. "|r " .. GREY .. skillText(chars[key].skills) .. "|r" }
+      local shown = who and #can or math.min(#can, FEW)
+      for i = 1, shown do
+        local e = can[i]
+        local text = format("   %dx %s", e.n * e.craft.made, e.craft.name)
+        if e.here > 0 then text = text .. " |cff40ff40(" .. L("here: %d", e.here * e.craft.made) .. ")|r" end
+        out[#out + 1] = { entry = e, text = text }
+      end
+      if #can > shown then
+        out[#out + 1] = { entry = { char = key }, text = "   " .. GREY .. L("+%d more", #can - shown) .. "|r" }
+      end
+      for _, e in ipairs(who and almost or {}) do
+        out[#out + 1] = { entry = e, text = "   " .. GREY .. e.craft.name .. " - "
+          .. L("missing: %s", "|r" .. e.lack.n .. "x " .. itemName(e.lack.reagent.ids[1])) .. "|r" }
+      end
+    end
+  end
+  if #out == 0 then out[1] = { text = L("Nothing can be crafted."), entry = who and { char = false } or nil } end
+  if next(unknown) then
+    out[#out + 1] = { text = GREY .. L("Recipes not seen yet (log in once): ") .. sortedNames(unknown) .. "|r" }
   end
   return out
 end
@@ -649,7 +904,7 @@ local TOP, BOTTOM = 62, PAD + 28          -- space above and below the list
 local SIDES = PAD + 32                    -- left margin + scroll bar
 local win
 local showWindow
-local view = "all"                        -- "all" mail, "warn" = expiring mail, "stacks"
+local view = "all"                        -- "all" mail, "warn" = expiring mail, "stacks", "craft"
 local state = { who = false }             -- character shown in the window, false = all of them
 
 -- Czech, Slovak and Polish letters are missing in the game's fonts on some clients,
@@ -776,6 +1031,20 @@ local function rowTooltip(row)
     showTip()
     return
   end
+  if e.craft then
+    tip:AddLine(e.craft.name)
+    for i, reagent in ipairs(e.craft.reagents) do
+      local have, parts = e.have[i], {}
+      for key, n in pairs(have.owners) do parts[#parts + 1] = db().chars[key].name .. " " .. n end
+      table.sort(parts)
+      local ok = have.total >= reagent.n
+      tip:AddDoubleLine(reagent.n .. "x " .. itemName(reagent.ids[1]), #parts > 0 and table.concat(parts, ", ") or "0",
+        1, 1, 1, ok and 1 or 1, ok and 1 or 0.25, ok and 1 or 0.25)
+    end
+    clickHint(e)
+    showTip()
+    return
+  end
   if e.merge then
     local g = e.merge
     tip:AddLine(g.link)
@@ -788,6 +1057,9 @@ local function rowTooltip(row)
       tip:AddDoubleLine(o.name .. (o == g.target and #g.moves > 0 and " " .. L("(collect here)") or ""), table.concat(parts, ", "),
         o == g.target and 0.4 or 1, o == g.target and 0.73 or 1, 1, 1, 1, 1)
     end
+    local names = {}
+    for key in pairs(recipeUsers()[g.id] or {}) do names[key] = db().chars[key] and db().chars[key].name end
+    if next(names) then tip:AddLine(L("Crafts with it: ") .. sortedNames(names), 0.25, 1, 0.25) end
     clickHint(e)
     showTip()
     return
@@ -913,10 +1185,14 @@ local function createWindow()
   close:SetPoint("TOPRIGHT", -2, -2)
   close:SetScript("OnClick", function() win:Hide() end)
 
-  win.toggle = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
-  win.toggle:SetSize(70, 20)
-  win.toggle:SetPoint("TOPRIGHT", -32, -8)
-  win.toggle:SetScript("OnClick", function() showWindow(view == "stacks" and "all" or "stacks") end)
+  win.tabs = {}
+  for i, v in ipairs({ "craft", "stacks", "all" }) do       -- from the right
+    local tab = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+    tab:SetSize(72, 22)
+    tab:SetPoint("TOPRIGHT", -PAD - (i - 1) * 74, -33)
+    tab:SetScript("OnClick", function() showWindow(v) end)
+    win.tabs[v] = tab
+  end
 
   win.scroll = CreateFrame("ScrollFrame", "MailWatchScroll", win, "UIPanelScrollFrameTemplate")
   win.scroll:SetPoint("TOPLEFT", PAD, -TOP)
@@ -933,9 +1209,9 @@ local function createWindow()
   win.daysLabel:SetPoint("LEFT", win.loginDrop, "RIGHT", 12, 0)
   local _, langDrop = addDropdown(62, "lang", langChoices)
   langDrop:ClearAllPoints()
-  langDrop:SetPoint("RIGHT", win.toggle, "LEFT", -6, 0)
+  langDrop:SetPoint("TOPRIGHT", -34, -6)
   win.langDrop = langDrop
-  local _, charDrop = addDropdown(220, "who", charChoices, state)
+  local _, charDrop = addDropdown(212, "who", charChoices, state)
   charDrop:ClearAllPoints()
   charDrop:SetPoint("TOPLEFT", PAD, -32)
   win.charDrop = charDrop
@@ -979,7 +1255,8 @@ function showWindow(newView, keepOpen)
   local warnOnly = view == "warn"
   if not db().chars[state.who] then state.who = false end
   local who = state.who or nil
-  local lines = view == "stacks" and buildStackLines(who) or buildLines(warnOnly, who)
+  local lines = view == "stacks" and buildStackLines(who) or view == "craft" and buildCraftLines(who)
+    or buildLines(warnOnly, who)
   if warnOnly and #lines == 0 and keepOpen then
     lines[1] = { text = L("Nothing is expiring soon.") }
   end
@@ -995,9 +1272,13 @@ function showWindow(newView, keepOpen)
     win.charDrop:GenerateMenu()
   end
   win.title:SetText(view == "stacks" and L("MailWatch - stacks worth merging")
+    or view == "craft" and L("MailWatch - what can be crafted")
     or warnOnly and L("MailWatch - mail expiring within %d days", db().warnDays)
     or L("MailWatch - all tracked mail"))
-  win.toggle:SetText(view == "stacks" and L("Mail") or L("Stacks"))
+  win.tabs.all:SetText(L("Mail"))
+  win.tabs.stacks:SetText(L("Stacks"))
+  win.tabs.craft:SetText(L("Crafting"))
+  for v, tab in pairs(win.tabs) do tab:SetEnabled(v ~= view) end
   win:Show()
   for i, l in ipairs(lines) do
     local row = getRow(i)
@@ -1019,6 +1300,10 @@ local function onLogin()
   local mode = db().login
   if mode == "expiring" then showWindow("warn")
   elseif mode == "always" and #collect() > 0 then showWindow("all") end
+end
+
+local function readRecipes()
+  scanRecipes(function() if view == "stacks" or view == "craft" then refreshWindow() end end)
 end
 
 local f = CreateFrame("Frame")
@@ -1050,13 +1335,17 @@ f:SetScript("OnEvent", function(_, event)
     f:RegisterEvent("BANKFRAME_OPENED")
     f:RegisterEvent("BANKFRAME_CLOSED")
     pcall(f.RegisterEvent, f, "PLAYERBANKSLOTS_CHANGED")   -- not on every client
+    pcall(f.RegisterEvent, f, "NEW_RECIPE_LEARNED")
     C_Timer.After(4, onLogin)
+    C_Timer.After(8, readRecipes)
+  elseif event == "NEW_RECIPE_LEARNED" then
+    C_Timer.After(1, readRecipes)
   elseif event == "BANKFRAME_CLOSED" then
     bankOpen = nil
   elseif event == "BAG_UPDATE_DELAYED" or event == "BANKFRAME_OPENED" or event == "PLAYERBANKSLOTS_CHANGED" then
     if event == "BANKFRAME_OPENED" then bankOpen = true end
     scanBags()
-    if view == "stacks" then refreshWindow() end
+    if view == "stacks" or view == "craft" then refreshWindow() end
   elseif event == "MAIL_INBOX_UPDATE" then
     scanInbox()
     refreshWindow()
@@ -1089,11 +1378,13 @@ SlashCmdList.MAILWATCH = function(msg)
     if db().chars[key] then db().chars[key] = nil; say(L("forgot %s.", arg))
     else say(L("unknown character %s.", arg)) end
   elseif cmd == "help" then
-    say("/mw - open/close the window | /mw stacks - what to merge | /mw chat - list in chat | /mw days N - warn N days ahead | /mw lang XX - language (" .. table.concat(ns.LANGS, ", "):lower() .. ") | /mw forget Name[-Realm] - drop a character")
+    say("/mw - open/close the window | /mw stacks - what to merge | /mw craft - what can be crafted | /mw chat - list in chat | /mw days N - warn N days ahead | /mw lang XX - language (" .. table.concat(ns.LANGS, ", "):lower() .. ") | /mw forget Name[-Realm] - drop a character")
   elseif cmd == "chat" then
     printChat()
   elseif cmd == "stacks" or cmd == "stack" then
     if win and win:IsShown() and view == "stacks" then win:Hide() else showWindow("stacks") end
+  elseif cmd == "craft" then
+    if win and win:IsShown() and view == "craft" then win:Hide() else showWindow("craft") end
   elseif win and win:IsShown() and view == "all" then
     win:Hide()
   else

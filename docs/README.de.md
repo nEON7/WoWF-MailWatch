@@ -21,7 +21,8 @@ Das Addon liest und berät nur. Es verschickt oder entnimmt nie etwas von selbst
 | Befehl | Was er macht |
 |---|---|
 | `/mw` | öffnet oder schließt das Postfenster |
-| `/mw stacks` | zeigt, welche Stapel sich zusammenlegen lassen, mit einem Plan für alle Charaktere: wer wem was schickt und in welcher Reihenfolge man sich einloggt. Das Menü unter dem Titel oder ein Klick auf eine Zeile zeigt einen einzelnen Charakter |
+| `/mw stacks` | zeigt, welche Stapel sich zusammenlegen lassen, mit einem Plan für alle Charaktere: wer wem was schickt und in welcher Reihenfolge man sich einloggt. Das Menü unter dem Titel oder ein Klick auf eine Zeile zeigt einen einzelnen Charakter. Freie Taschenplätze werden mitgerechnet, damit kein Charakter mit vollen Taschen sammelt |
+| `/mw craft` | zeigt, was jeder Charakter aus den Materialien aller Charaktere herstellen kann und was einem Rezept fehlt. Logge dich einmal mit jedem Charakter ein, damit das Addon seine Rezepte kennt |
 | `/mw chat` | listet die Post im Chat auf |
 | `/mw lang cz` | Sprache des Fensters: `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` oder `tw` |
 | `/mw days 10` | warnt 10 Tage im Voraus |

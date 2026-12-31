@@ -21,7 +21,8 @@ L'addon se contente de lire et de conseiller. Il n'envoie et ne récupère jamai
 | Commande | Effet |
 |---|---|
 | `/mw` | ouvre ou ferme la fenêtre du courrier |
-| `/mw stacks` | montre quelles piles regrouper, avec un seul plan pour tous les personnages : qui envoie quoi à qui et dans quel ordre se connecter. Le menu sous le titre ou un clic sur une ligne affiche un seul personnage |
+| `/mw stacks` | montre quelles piles regrouper, avec un seul plan pour tous les personnages : qui envoie quoi à qui et dans quel ordre se connecter. Le menu sous le titre ou un clic sur une ligne affiche un seul personnage. Il tient compte des places libres, pour ne pas faire collecter un personnage aux sacs pleins |
+| `/mw craft` | montre ce que chaque personnage peut fabriquer avec les matériaux de tous réunis et ce qui manque à une recette. Connecte-toi une fois sur chaque personnage pour que l'addon connaisse ses recettes |
 | `/mw chat` | affiche le courrier dans le chat |
 | `/mw lang cz` | langue de la fenêtre : `en`, `cz`, `sk`, `pl`, `de`, `es`, `fr`, `it`, `pt`, `ru`, `kr`, `cn` ou `tw` |
 | `/mw days 10` | avertit 10 jours à l'avance |
